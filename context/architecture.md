@@ -44,6 +44,20 @@
 - **仅内存（引擎中）**：TOC items 数组和标题缓存 `Map<stableId, string>`。每次页面加载时从 DOM 重建；不做持久化。
 - **没有远程存储。没有 service worker。没有 background 页**。所有数据存在于页面的内容脚本世界中，以及 `chrome.storage.local`。
 
+## Manifest 模型
+
+Unit 01 的 `wxt.config.ts` 必须生成一个最小权限 Manifest V3：
+
+- `matches`: `https://claude.ai/*`
+- `permissions`: `['storage']`
+- 不声明 `host_permissions`
+- 不声明 `background` 或 service worker
+- 图标路径指向 `public/icons/16.png`、`public/icons/48.png`、`public/icons/128.png`
+
+内容脚本会注入 claude.ai 的所有页面，以便覆盖从首页或 Projects 经 SPA 路由进入 `/chat/<id>` 的路径；但只有 URL pathname 进入 `/chat/` 时才挂载侧边栏和目录逻辑。非 chat 页面静默返回，不打印 `[CTOC] loaded`，不挂载 UI。
+
+Unit 01 使用临时占位 PNG 作为扩展图标；正式图标属于 Unit 11 抛光打磨。后续若要扩大 matches 到其他域名、增加 host permissions 或加入 background，必须先更新本文件和构建计划。
+
 ## 认证与访问模型
 
 扩展本身不做任何认证。它运行在用户已经登录的页面（claude.ai）的内容脚本上下文中。它不读取 cookie、token，不调用 Anthropic 的 API，不向外发送用户的任何数据。
@@ -97,9 +111,9 @@ export interface PlatformAdapter {
 1. **`src/adapters/` 之外不出现适配器逻辑**。引擎和 UI 中绝不允许出现任何平台专属的 DOM 选择器。任何按平台分支的行为都通过 `PlatformAdapter` 接口完成。
 2. **TS 或 CSS 规则中不出现裸的颜色、字体或间距值**。所有视觉值来自 `tokens.ts` 定义的 CSS 自定义属性，并应用到侧边栏根元素上。
 3. **不能用 `Element.innerText` 提取用户消息内容**。必须用 `textContent`。这就是我们正在修复的 bug。
-4. **不修改 claude.ai 自身的 DOM**。扩展只能向 `<body>` 添加一个侧边栏元素，并应用范围限定在自己类前缀下的 CSS。不允许变更宿主元素，不允许给宿主元素加事件监听器（除 observer 之外）。
+4. **不持久修改 claude.ai 自身的 DOM**。扩展只能向 `<body>` 添加自己的侧边栏元素，并应用范围限定在自己类前缀下的 CSS。不允许改变宿主结构，不允许给宿主元素挂业务事件监听器（除 observer 之外）。点击跳转时允许对目标用户消息元素临时添加一个 `ctoc-flash-target` class 来产生闪烁反馈；必须在动画结束后移除，且不得写入消息内容或持久属性。
 5. **不与宿主页面发生命名冲突**。每一个 DOM ID、class 名、CSS 变量、`chrome.storage` 键都用 `ctoc-` 前缀。
 6. **不向页面抛出异常**。所有适配器、存储、observer 失败必须被捕获，通过 `console.debug('[CTOC]', …)` 记录。侧边栏失败时安静地降级为"暂无条目"，绝不破坏页面。
 7. **不持久化消息内容**。消息文本只在内存中存在。`chrome.storage` 只存 UI 状态——绝不存消息本体。
-8. **稳定 ID 基于内容哈希，不基于数组下标**。`items[i].id` 必须是消息文本的哈希，确保插入/编辑/分支某条消息时不会改变其他无关消息的 ID。
+8. **稳定 ID 不基于全局数组下标**。`items[i].id` 必须由消息文本哈希和同文本出现序号组成，例如 `hash-2` 表示同一文本的第 3 次出现。这样重复的"继续"不会冲突，同时插入不同文本的消息不会改变其他无关消息的 ID。
 9. **TypeScript 必须 strict 模式**。`tsconfig.json` 中 `strict: true` 不可关闭。任何业务代码不允许使用 `any`，需要时用 `unknown` 加类型收窄。

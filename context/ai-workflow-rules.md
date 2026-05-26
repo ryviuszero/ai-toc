@@ -4,17 +4,17 @@
 
 ## 总体方式
 
-用 spec 驱动的增量方式构建本项目。
+用构建计划驱动的增量方式构建本项目。
 
 - 按 `context/specs/00-build-plan.md` 中定义的顺序，一次完成一个单元。
-- 每个单元有自己的 spec 文件，位于 `context/specs/NN-name.md`。按 spec 实现，不按记忆或假设实现。
-- 不要推断 spec 没写的行为。如果 spec 对某件事保持沉默，答案就是"这个单元不做"。
+- 当前构建计划以 `context/specs/00-build-plan.md` 为准。按构建计划中的单元定义实现，不按记忆或假设实现。
+- 不要推断构建计划没写的行为。如果当前单元对某件事保持沉默，答案就是"这个单元不做"。
 
 ## Scope 规则
 
 - 一次只做一个单元。完成它，验证它，再进入下一个。
 - 不要碰单元 scope 之外的文件，哪怕只是顺手做点小改进。如果你发现什么值得做的事，把它记到 `progress-tracker.md` 的 "Open Questions" 里。
-- 不要在一步里混合无关的系统边界。适配器变更、引擎变更、UI 变更应该是独立的单元，除非 spec 明确把它们放在一起。
+- 不要在一步里混合无关的系统边界。适配器变更、引擎变更、UI 变更应该是独立的单元，除非构建计划明确把它们放在一起。
 - 优先做小而可验证的增量。如果一个单元感觉太大无法一次性验证，开始之前先拆。
 
 ## 何时拆分工作
@@ -24,13 +24,13 @@
 - DOM 选择器变更（适配器）**和** 渲染变更（UI）
 - `architecture.md` 不变量变更 **和** 任何实现
 - 新增平台适配器 **和** 引擎或 UI 的改动
-- spec 没有明确描述的行为
+- 构建计划没有明确描述的行为
 
 如果你不能在几分钟内通过浏览器端到端验证一个改动，scope 就太大了。
 
 ## 处理缺失需求
 
-- 不要发明 `project-overview.md` 或当前单元 spec 中没有的产品行为。
+- 不要发明 `project-overview.md` 或当前构建单元中没有的产品行为。
 - 如果某个需求模糊不清，先到对应的上下文文件（overview / architecture / ui-context）中解决它，**然后再**写实现代码。
 - 如果某个需求完全缺失，把它作为一条记录加到 `progress-tracker.md` 的 "Open Questions"，然后停下。不要自己选一个默认值就继续。
 - 选择器也是需求的一部分。如果 `getUserMessages()` 返回空，那是需求缺失（选择器变了），不是要绕过去的 bug。先在浏览器中验证、更新 `src/adapters/claude.ts`，再继续。
@@ -68,47 +68,47 @@
 
 ## Git 纪律
 
-本节是 Git 工作流的唯一真相源。`00-build-plan.md` 只提一句"每个 spec 一个分支"并指回这里。
+本节是 Git 工作流的唯一真相源。`00-build-plan.md` 是当前构建计划，分支围绕其中的构建单元建立。
 
 ### 分支模型
 
-**一个 spec = 一个分支**。spec 是项目里最小可验证粒度——把分支锚定在 spec 上，规则就只有一条：一个 spec、一个分支、一次合并。
+**一个构建单元 = 一个分支**。构建单元是项目里当前的最小可验证粒度——把分支锚定在 `00-build-plan.md` 的单元上，规则就只有一条：一个单元、一个分支、一次合并。
 
 | 类型           | 命名格式               | 示例                                       |
 | -------------- | ---------------------- | ------------------------------------------ |
-| spec 实现      | `feat/<spec-filename>` | `feat/01-scaffolding`、`feat/04a-engine`   |
+| 单元实现       | `feat/<unit-slug>`     | `feat/01-scaffolding`、`feat/04-engine`    |
 | Bug 修复       | `fix/<简短描述>`       | `fix/spa-route-leak`                       |
 | 纯文档修订     | `docs/<简短描述>`      | `docs/refine-philosophy`                   |
 
-`<spec-filename>` 是 `context/specs/NN-name.md` 去掉 `.md`。
+`<unit-slug>` 使用 `00-build-plan.md` 中的两位单元号加简短英文名。
 
-**单元 vs spec**：构建计划里的"单元"是逻辑分组，可能对应 1 个或多个 spec；分支永远跟 spec 走。例：Unit 04 若拆为 `04a-engine.md`、`04b-observer.md`、`04c-store.md`，对应三个分支 `feat/04a-engine` 等。
+如果某个单元太大，先修改 `00-build-plan.md` 把它拆成更小的单元，再按新的单元分支工作。
 
-如果某个 spec 单独无法独立验证 → spec 拆错了，回去合并 spec，不要改分支策略。
+如果某个单元单独无法独立验证 → 单元拆错了，先修正构建计划，不要在实现中临时扩大 scope。
 
-### Spec 工作流
+### 单元工作流
 
 1. 从最新 main 切出分支：
    ```bash
    git checkout main
    git pull --ff-only
-   git checkout -b feat/<spec-filename>
+   git checkout -b feat/<unit-slug>
    ```
-2. 阅读 `context/specs/<spec-filename>.md`，把 `progress-tracker.md` 标记为进行中。
-3. 实现 spec；每个原子改动提交一次（见下方"原子性"）。
+2. 阅读 `context/specs/00-build-plan.md` 中对应单元，把 `progress-tracker.md` 标记为进行中。
+3. 实现单元；每个原子改动提交一次（见下方"原子性"）。
 4. 完成判定（见下方"单元完成判断"，全部满足）。
 5. 合并回 main：
    ```bash
    git checkout main
-   git merge --ff-only feat/<spec-filename>     # 提交较少、希望保留历史
+   git merge --ff-only feat/<unit-slug>     # 提交较少、希望保留历史
    # 或
-   git merge --squash feat/<spec-filename> && git commit   # 多次提交、希望压一条
+   git merge --squash feat/<unit-slug> && git commit   # 多次提交、希望压一条
    ```
-6. 删除分支：`git branch -d feat/<spec-filename>`。本地 + 远程都删。
+6. 删除分支：`git branch -d feat/<unit-slug>`。本地 + 远程都删。
 
 ### main 分支的不变量
 
-- main 上的每个 commit 都必须是一个"完成的 spec"或独立的文档/缺陷修订。
+- main 上的每个 commit 都必须是一个完成的构建单元或独立的文档/缺陷修订。
 - main 上 `pnpm compile` 永远通过。
 - main 上 `pnpm dev` 启动后能在 claude.ai 上无报错运行。
 - **永远不在 main 上直接做实现工作**——哪怕"就改一行"也要切分支。
@@ -156,7 +156,7 @@
 
 ### 何时 squash，何时不
 
-- spec 实现期间多次提交，合并回 main 时：
+- 单元实现期间多次提交，合并回 main 时：
   - 提交少（1-3 条）且每条都干净 → `git merge --ff-only`，保留历史
   - 提交多或含中间试错 → `git merge --squash` 压成一条
 - 文档单字修订、明显 typo → 直接一条 commit，不需要 squash
@@ -166,8 +166,8 @@
 
 以下所有条件必须为真。任何一条不满足，单元就没完成：
 
-1. 单元产生了 spec 的 Goal 小节描述的可见结果。
-2. spec 的 Verification 检查表每一项都通过。
+1. 单元产生了 `00-build-plan.md` 中描述的可见结果。
+2. `00-build-plan.md` 的横向验证项通过。
 3. `architecture.md` 中任何不变量都未被违反。
 4. `progress-tracker.md` 反映了已完成的工作——从 "In Progress" 移到 "Completed"。
 5. 扩展在 Chrome 中重新加载后，进入一个全新的 claude.ai 对话页面，控制台没有报错。
@@ -175,23 +175,23 @@
 
 ## 代理卡住时
 
-如果在同一个单元上的实现尝试连续 3 次仍无法满足验证检查表：
+如果在同一个单元上的实现尝试连续 3 次仍无法满足验证检查项：
 
 - 停下。不要用同样的思路做第 4 次尝试。
 - 在 `progress-tracker.md` 的 Session Notes 里写一段简短诊断：试过什么、为什么失败。
-- 从头到尾重读 spec 和相关上下文文件。
-- 如果问题模糊不清，那 spec 就是问题。先把 spec 精化，再继续。
+- 从头到尾重读构建计划和相关上下文文件。
+- 如果问题模糊不清，那构建计划就是问题。先把 `00-build-plan.md` 精化，再继续。
 
 ## 单 prompt 工作流模板
 
 **实现**：
 
-> 阅读 `context/specs/NN-name.md`。把 `context/progress-tracker.md` 中此单元标记为进行中。严格按 spec 实现。不要超出本单元的 scope。
+> 阅读 `context/specs/00-build-plan.md` 中的 Unit NN。把 `context/progress-tracker.md` 中此单元标记为进行中。严格按构建计划实现。不要超出本单元的 scope。
 
 **纠正**：
 
-> [具体元素] 与 `context/specs/NN-name.md` 中的 spec 不符。期望：[spec 怎么写的]。当前：[实际是什么]。只修这一处，不要改其他任何东西。
+> [具体元素] 与 `context/specs/00-build-plan.md` 中的 Unit NN 不符。期望：[构建计划怎么写的]。当前：[实际是什么]。只修这一处，不要改其他任何东西。
 
 **收尾**：
 
-> 实现已完成并通过 `context/specs/NN-name.md` 中的检查表验证。在 `context/progress-tracker.md` 中把单元 NN 标记为已完成。
+> 实现已完成并通过 `context/specs/00-build-plan.md` 中的相关验证。在 `context/progress-tracker.md` 中把单元 NN 标记为已完成。

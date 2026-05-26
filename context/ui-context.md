@@ -8,7 +8,7 @@
 2. **自动跟随宿主主题**。探测 Claude 当前的浅色/深色模式，应用对应的 token 集；主题切换时重新探测。
 3. **强调克制而非舍弃**。借用 Claude 的橘色 accent 仅用于"当前活跃条目"的高亮，其余一律保持中性。
 
-下表的所有 token 值都是初稿。会在 Phase 1（P1 阶段）通过在浏览器里读取 claude.ai 的实际 computed style 来锁定终值。
+下表的所有 token 值都是初稿。会在 Unit 02 通过在浏览器里读取 claude.ai 的实际 computed style 来锁定终值。
 
 ## 颜色
 
@@ -40,7 +40,7 @@
 | 活跃条目文本          | `--ctoc-text-active`           | `#E8A18A`                  |
 | 焦点环                | `--ctoc-focus-ring`            | `rgba(204, 120, 92, 0.50)` |
 
-这些值**必须在 Phase 1 实现前的浏览器探测中得到验证**。验证步骤作为 Unit 02 写在 `00-build-plan.md` 里。
+这些值**必须在 Unit 02 的浏览器探测中得到验证**。验证步骤写在 `00-build-plan.md` 里。
 
 ## 字体
 
@@ -86,7 +86,7 @@
 
 - **容器**：`position: fixed; right: 0; top: 0; height: 100vh; width: 280px;`，z-index 99998（比 Claude 可能用到的 modal z-index 低一级）。
 - **侧边栏内部布局**：flex 纵向。Header（固定高度约 44px）+ 可滚动列表区域（`flex: 1`）。没有 footer。
-- **折叠态**：宽度收缩到 32px，只显示一个带图标的竖向边缘按钮。不影响宿主页面内容——侧边栏是 overlay，不是 push 推开。
+- **折叠态**：外层固定宽度保持 280px，面板主体通过 `transform: translateX(248px)` 向右移出视口，只留下 32px 边缘按钮。不影响宿主页面内容——侧边栏是 overlay，不是 push 推开。
 - **边框**：左侧 1px 边框，使用 `--ctoc-border-default`。
 - **不加阴影**。Claude 的设计语言阴影非常轻；我们对齐。
 
@@ -115,12 +115,14 @@
 | 元素                    | 动画属性               | 时长   | 缓动       |
 | ----------------------- | ---------------------- | ------ | ---------- |
 | 侧边栏挂载              | opacity、translateX    | 200ms  | ease-out   |
-| 折叠 / 展开             | 由 class 切换触发 width 过渡 | 180ms  | ease       |
+| 折叠 / 展开             | transform                   | 180ms  | ease       |
 | 条目 hover 背景         | background-color       | 120ms  | ease       |
 | 活跃条目高亮            | background-color、color | 150ms | ease       |
-| 跳转目标消息闪烁        | outline color          | 1200ms | ease-out，一次性 |
+| 跳转目标消息闪烁        | outline-color、outline-offset | 1200ms | ease-out，一次性 |
 
 不要弹跳、不要缩放、不要旋转。克制胜过花哨。
+
+目标消息闪烁是唯一允许触碰宿主用户消息元素 class 的交互反馈：点击目录条目后临时添加 `ctoc-flash-target`，动画结束后移除。该 class 只设置 `outline` 相关视觉样式，不读写消息内容，不改变布局。
 
 ## 组件库
 

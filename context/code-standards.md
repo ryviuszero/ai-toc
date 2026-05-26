@@ -49,7 +49,7 @@
 ## DOM
 
 - 提取内容时绝不用 `Element.innerText`，始终用 `textContent`（参见 `architecture.md` 不变量 3）。
-- 绝不修改宿主页面的 DOM。扩展只能向 `<body>` 追加一个元素，并仅在自己的子树上挂监听器。
+- 不持久修改宿主页面的 DOM。扩展只能向 `<body>` 追加自己的元素，并仅在自己的子树上挂监听器。唯一例外是点击跳转时对目标用户消息临时添加 `ctoc-flash-target` class，动画结束后必须移除。
 - 除 `MutationObserver` / `IntersectionObserver` 外，不在宿主 DOM 元素上挂任何事件监听。
 - 扩展自己的元素的所有 ID 和 class 名都用 `ctoc-` 前缀。
 - DOM 查询的返回值用 `Element` / `HTMLElement` 类型；需要更具体子类型时显式断言并解释为什么安全。
@@ -111,5 +111,5 @@
 
 - `wxt.config.ts` — manifest 相关变更都是审慎决策。
 - `package.json` 中 `dependencies` / `devDependencies` 部分 — 新增依赖需要明确理由。
-- `public/icons/` — 图标资源由独立的设计步骤产出。
+- `public/icons/` — Unit 01 允许放临时占位 PNG；正式图标资源由 Unit 11 的抛光步骤产出。
 - `context/architecture.md` 的"不变量"小节 — 增删一条不变量是架构决策，不是实现变更。
