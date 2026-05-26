@@ -4,17 +4,22 @@ node_modules/
 # WXT build output and cache
 .output/
 .wxt/
+stats.html
+stats-*.json
+web-ext.config.ts
 
 # Packaged extension zips
 *.zip
 dist/
 
 # Logs
+logs
 *.log
 npm-debug.log*
 pnpm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+lerna-debug.log*
 
 # Environment
 .env
@@ -26,6 +31,10 @@ yarn-error.log*
 .idea/
 *.swp
 *.swo
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
 
 # OS
 .DS_Store

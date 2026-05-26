@@ -4,14 +4,15 @@
 
 ## 当前阶段
 
-- **P0 — 规划阶段完成，待进入实现**
+- **P1 — Unit 01 项目脚手架完成，待进入 Unit 02**
 
 ## 当前目标
 
-- 进入 Unit 01：用 WXT 初始化项目脚手架。
+- 进入 Unit 02：实地 DOM 探测，确认 Claude 选择器、颜色 token、对话 ID 模式与流式输出检测信号。
 
 ## 已完成
 
+- **Unit 01 — 项目脚手架**：已用 WXT 0.20.26 vanilla TypeScript 模板初始化根目录脚手架；配置最小 MV3 manifest、`storage` 权限、`https://claude.ai/*` content script matches、16/48/128 临时图标；content script 只在 `/chat/` 页面打印 `[CTOC] loaded`。验证通过：`corepack pnpm compile`、`corepack pnpm build`、`corepack pnpm dev` 启动并生成 `.output/chrome-mv3-dev/manifest.json`。
 - 上下文系统建立（`CLAUDE.md` + `context/` 下 6 个上下文文件 + `context/specs/00-build-plan.md`）。
 - 原 "AI 对话目录" 扩展的标题丢失 bug 根因已在浏览器中实测确认：claude.ai 的 user-message 元素有 `display: grid; overflow: hidden`，导致 `innerText` 返回 `""`。`textContent` 返回正确的消息文本。
 - 适配器接口契约已在 `architecture.md` 中以 TypeScript `interface PlatformAdapter` 定义。
@@ -23,11 +24,10 @@
 
 ## 进行中
 
-- 无。等待开始 Unit 01。
+- 无。等待开始 Unit 02。
 
 ## 下一步
 
-- **Unit 01** — 项目脚手架：`pnpm dlx wxt@latest init` 初始化，调整目录结构对齐 `architecture.md` 的模块边界，配置 `wxt.config.ts`，content script matches `https://claude.ai/*`，但只在 chat 页面 console 打印 `[CTOC] loaded`。
 - **Unit 02** — 实地 DOM 探测：在浏览器中跑侦察脚本，记录确认的选择器、颜色 token、对话 ID 模式、流式输出检测信号，同步更新 `ui-context.md` 与 `progress-tracker.md`。
 
 ## 待解决问题
