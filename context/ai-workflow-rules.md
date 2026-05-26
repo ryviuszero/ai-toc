@@ -66,6 +66,102 @@
 
 这条规则的存在是因为原始 bug（`innerText` 返回空）从代码评审上看不出来——必须读取活动 DOM 才能发现。**未经浏览器验证的选择器变更，按定义就是不完整的**。
 
+## Git 纪律
+
+本节是 Git 工作流的唯一真相源。`00-build-plan.md` 只提一句"每个 spec 一个分支"并指回这里。
+
+### 分支模型
+
+**一个 spec = 一个分支**。spec 是项目里最小可验证粒度——把分支锚定在 spec 上，规则就只有一条：一个 spec、一个分支、一次合并。
+
+| 类型           | 命名格式               | 示例                                       |
+| -------------- | ---------------------- | ------------------------------------------ |
+| spec 实现      | `feat/<spec-filename>` | `feat/01-scaffolding`、`feat/04a-engine`   |
+| Bug 修复       | `fix/<简短描述>`       | `fix/spa-route-leak`                       |
+| 纯文档修订     | `docs/<简短描述>`      | `docs/refine-philosophy`                   |
+
+`<spec-filename>` 是 `context/specs/NN-name.md` 去掉 `.md`。
+
+**单元 vs spec**：构建计划里的"单元"是逻辑分组，可能对应 1 个或多个 spec；分支永远跟 spec 走。例：Unit 04 若拆为 `04a-engine.md`、`04b-observer.md`、`04c-store.md`，对应三个分支 `feat/04a-engine` 等。
+
+如果某个 spec 单独无法独立验证 → spec 拆错了，回去合并 spec，不要改分支策略。
+
+### Spec 工作流
+
+1. 从最新 main 切出分支：
+   ```bash
+   git checkout main
+   git pull --ff-only
+   git checkout -b feat/<spec-filename>
+   ```
+2. 阅读 `context/specs/<spec-filename>.md`，把 `progress-tracker.md` 标记为进行中。
+3. 实现 spec；每个原子改动提交一次（见下方"原子性"）。
+4. 完成判定（见下方"单元完成判断"，全部满足）。
+5. 合并回 main：
+   ```bash
+   git checkout main
+   git merge --ff-only feat/<spec-filename>     # 提交较少、希望保留历史
+   # 或
+   git merge --squash feat/<spec-filename> && git commit   # 多次提交、希望压一条
+   ```
+6. 删除分支：`git branch -d feat/<spec-filename>`。本地 + 远程都删。
+
+### main 分支的不变量
+
+- main 上的每个 commit 都必须是一个"完成的 spec"或独立的文档/缺陷修订。
+- main 上 `pnpm compile` 永远通过。
+- main 上 `pnpm dev` 启动后能在 claude.ai 上无报错运行。
+- **永远不在 main 上直接做实现工作**——哪怕"就改一行"也要切分支。
+- **永远不强制推送 main**（`git push --force` 禁用）。
+
+### Commit 风格
+
+- Subject 一行 imperative 祈使句，不超过 72 字符。中文/英文都行，但项目内保持一致。
+  - 好：`add Claude adapter with verified selectors`、`修复 SPA 路由切换时残留条目`
+  - 不好：`Fixed bug.`、`update`、`WIP`
+- 单条 commit 的 subject 必须能描述这条 commit 做了什么；body（可选）说明**为什么**。
+- 不写"做什么"的 body（diff 已经说了），只写"为什么这么做"。
+
+### 原子性
+
+- 一个 commit = 一个逻辑改动。不要把"加适配器"和"改 CSS 间距"放同一个 commit。
+- 一个 commit 内的所有改动应该可以用一句话总结。如果你被迫写 "和" / "并且" / "同时" → 拆开。
+- `git add -p` 是默认工具，按 hunk 选择性 stage。`git add .` 仅在确认 working tree 是干净的、本次所有改动都属于同一逻辑单元时使用。
+
+### 与 main 保持同步
+
+- 在自己分支上工作期间，定期把 main 最新的改动拉进来：
+  ```bash
+  git fetch origin
+  git rebase origin/main         # 推荐：保持线性历史
+  # 或
+  git merge origin/main          # 也可：保留 merge 记录
+  ```
+- **rebase 仅限你自己的未公开分支**。已 push 给别人的分支不要 rebase（会改写历史）。
+- 解决冲突时**理解再合并**，不要无脑选一边。
+
+### 禁用操作
+
+以下操作除非用户在当前会话中明确授权，否则不得使用：
+
+- `git push --force` 任何分支（main 永远禁用，私人分支需明确授权）
+- `git commit --amend` 修改任何**已 push** 的 commit
+- `git rebase -i` 修改任何**已 push** 的 commit
+- `--no-verify` 跳过 pre-commit / pre-push hook
+- `--no-gpg-sign` 绕过签名
+- `git reset --hard` 任何含未提交改动的分支
+- `git push --force-with-lease` 也归"force"范畴
+
+如果 hook 失败 → 修底层问题，不绕过。如果 main 上不小心提交了错误 → 在新分支上做"反向 commit"（`git revert`），不要重写历史。
+
+### 何时 squash，何时不
+
+- spec 实现期间多次提交，合并回 main 时：
+  - 提交少（1-3 条）且每条都干净 → `git merge --ff-only`，保留历史
+  - 提交多或含中间试错 → `git merge --squash` 压成一条
+- 文档单字修订、明显 typo → 直接一条 commit，不需要 squash
+- **从不强制选一种策略**——按这次实际情况判断哪种历史更有用。
+
 ## 单元完成判断
 
 以下所有条件必须为真。任何一条不满足，单元就没完成：
