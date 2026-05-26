@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+
+# WXT build output and cache
+.output/
+.wxt/
+
+# Packaged extension zips
+*.zip
+dist/
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# TypeScript incremental build
+*.tsbuildinfo
