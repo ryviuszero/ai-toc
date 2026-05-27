@@ -28,7 +28,7 @@ Claude 对话目录扩展按顺序排列的单元列表。每个单元只产出�
 |---|------|------|
 | 12 | 滚动条 mini-map | 在原生滚动条对应位置叠加小色块，标记每条用户消息位置。无 header 元素新增，无设置项。 |
 | 13 | 键盘快捷键 | `Cmd/Ctrl + ↑/↓` 在用户消息间跳转。无可见 UI。 |
-| 14 | ChatGPT 适配器 | 仅当 Claude MVP 在真实用户中获得验证后才考虑。新建 `src/adapters/chatgpt.ts`；引擎和 UI 不动。 |
+| P2-01 | ChatGPT 适配 | 详见 `context/specs/01-chatgpt-adapter.md`。上架前可作为第二平台适配计划推进；使用一个实现分支，但必须按该文件的 DOM probe、manifest matches、adapter registry、ChatGPT adapter、theme tokens、E2E 验证等子单元顺序推进并逐项回归验证。 |
 
 **已审议后明确放弃的功能**（不要再提议为 spec）：
 
