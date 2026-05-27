@@ -4,15 +4,37 @@
 
 ## 当前阶段
 
-- **P1 — Unit 01 项目脚手架完成，待进入 Unit 02**
+- **P1 — MVP Unit 01-11 已实现，待人工浏览器审阅**
 
 ## 当前目标
 
-- 进入 Unit 02：实地 DOM 探测，确认 Claude 选择器、颜色 token、对话 ID 模式与流式输出检测信号。
+- 人工审阅完整 MVP：侧边栏显示、目录条目、跳转闪烁、活跃高亮、默认折叠 tab、SPA 切换清理。
 
 ## 已完成
 
-- **Unit 01 — 项目脚手架**：已用 WXT 0.20.26 vanilla TypeScript 模板初始化根目录脚手架；配置最小 MV3 manifest、`storage` 权限、`https://claude.ai/*` content script matches、16/48/128 临时图标；content script 只在 `/chat/` 页面打印 `[CTOC] loaded`。验证通过：`corepack pnpm compile`、`corepack pnpm build`、`corepack pnpm dev` 启动并生成 `.output/chrome-mv3-dev/manifest.json`。
+- **Unit 01 — 项目脚手架**：已用 WXT 0.20.26 vanilla TypeScript 模板初始化根目录脚手架；配置最小 MV3 manifest、`https://claude.ai/*` content script matches、16/48/128 临时图标；content script 只在 `/chat/` 页面打印 `[CTOC] loaded`。验证通过：`corepack pnpm compile`、`corepack pnpm build`、`corepack pnpm dev` 启动并生成 `.output/chrome-mv3-dev/manifest.json`。
+- **Unit 02 — 实地 DOM 探测**：新增 `context/probes/claude-dom-probe.js`；实现采用 `[data-testid="user-message"]`、`textContent`、`/chat/<id>` 对话 ID、Stop/停止按钮流式信号、HTML class/color-scheme/body 背景亮度主题探测。
+- **Unit 03 — Claude 适配器**：新增 `src/adapters/interface.ts` 与 `src/adapters/claude.ts`；所有 Claude 专属选择器集中在适配器。
+- **Unit 04 — 引擎**：新增 `src/core/engine.ts`；生成消息文本哈希 + 同文本出现序号的稳定 ID，缓存标题，暴露 debug engine。
+- **Unit 05 — Observer**：新增 `src/core/observer.ts`；MutationObserver + 定时轮询共享防抖，engine 仅在 items 或目标元素变化时通知 UI，避免自触发重绘循环。
+- **Unit 06 — UI 状态策略**：MVP 不声明 `storage` 权限，不持久化折叠状态；每次页面加载默认回到低干扰折叠 tab。
+- **Unit 07 — 侧边栏外壳 + 主题**：新增 `src/ui/sidebar.ts`、`src/ui/theme.ts`、`src/config/tokens.ts`；侧边栏挂载、主题 token 应用、折叠/展开交互。
+- **Unit 08 — 列表渲染 + 点击跳转**：新增 `src/ui/list.ts`；渲染真实用户消息目录，点击滚动到消息并临时闪烁目标。
+- **Unit 09 — 活跃条目高亮**：engine 接入 IntersectionObserver，当前可见用户消息同步到列表 active 状态。
+- **Unit 10 — SPA 路由处理**：content script 监听 WXT `wxt:locationchange`，进入 chat 时挂载，离开或切换对话时销毁并重建。
+- **Unit 11 — 抛光打磨**：补齐空状态、挂载动画、ARIA、焦点样式；`corepack pnpm compile`、`corepack pnpm build`、`corepack pnpm zip` 均通过。
+- **折叠态回归修复**：`#ctoc-sidebar` 根容器改为不接收 pointer events，只让面板和浮动展开按钮接收事件；折叠后面板完整移出视口，展开按钮移到右侧中线，避免覆盖 Claude header/Share 区域。
+- **右侧浮层 UI 调整**：侧栏面板从 Claude header 下方开始挂载，底部在 Claude 输入框上方结束，左上角加轻量圆角和弱阴影；目标是避免覆盖右上角 Share 操作区和底部 composer，同时保持 overlay 不推开宿主布局。
+- **折叠 tab 交互调整**：默认只显示低干扰右侧展开 tab，不再常驻显示目录数字 rail；完整 280px 目录面板仅临时展开，点击目录项、点击面板外部或按 Esc 自动收起，降低对正文内容的长期遮挡和注意力干扰。
+- **折叠 tab 视觉弱化**：展开 tab 改为贴边半透明控件，去掉阴影和完整边框，缩窄到 28px；hover/focus 时才提高可见度，更贴近 Claude 原生界面。
+- **Tab 可见度与面板精简**：tab 改为与 Claude 左侧按钮接近的常规可见度，不再默认半透明；展开态和折叠态共用同一个贴边 tab；移除面板内“对话目录”标题，降低冗余 UI。
+- **扩展图标**：替换 WXT 默认拼图图标，生成 `public/icons/16.png`、`48.png`、`128.png`；视觉采用 Claude 近似浅底、橘色 accent 和抽象目录条目，不使用 Claude 官方标志。
+- **目录点击交互修正**：展开目录后点击条目只执行跳转，不再立即自动收起；用户可连续点击多个标题，仍可通过外部点击或 Esc 收起。
+- **加载兜底与首次引导**：入口增加轻量 route reconcile 轮询和 `pageshow`/`popstate` 兜底，降低 Claude SPA 导航漏触发时不挂载的概率；内容脚本生命周期内首次挂载时显示一次红圈和箭头提示右侧 tab 位置，自动淡出且不写入 storage。
+- **Review 修复**：路由挂载增加版本 token，避免 SPA 快速切换时旧异步挂载覆盖新页面；清理已移除 header 对应的死代码和 CSS。
+- **Review 修复 2**：移除未使用的 Store/storage 路径和 `storage` 权限，挂载流程恢复同步；上下文文件同步改为“默认折叠、不持久化 UI 状态”。
+- **Review 修复 3**：按当前实际 UI 更新产品概述；面板阴影颜色移入 token，避免 CSS 裸色值。
+- **Review 修复 4**：主题探测中 `color-scheme` 只在精确等于 `dark` 时判定暗色，避免 `light dark` 支持声明被误判为当前暗色主题。
 - 上下文系统建立（`CLAUDE.md` + `context/` 下 6 个上下文文件 + `context/specs/00-build-plan.md`）。
 - 原 "AI 对话目录" 扩展的标题丢失 bug 根因已在浏览器中实测确认：claude.ai 的 user-message 元素有 `display: grid; overflow: hidden`，导致 `innerText` 返回 `""`。`textContent` 返回正确的消息文本。
 - 适配器接口契约已在 `architecture.md` 中以 TypeScript `interface PlatformAdapter` 定义。
@@ -24,17 +46,16 @@
 
 ## 进行中
 
-- 无。等待开始 Unit 02。
+- 无。等待人工浏览器审阅。
 
 ## 下一步
 
-- **Unit 02** — 实地 DOM 探测：在浏览器中跑侦察脚本，记录确认的选择器、颜色 token、对话 ID 模式、流式输出检测信号，同步更新 `ui-context.md` 与 `progress-tracker.md`。
+- 在 Chrome 扩展页 Reload 本地 `.output/chrome-mv3`，刷新 Claude 测试对话，截图确认侧栏不覆盖 Share；再检查目录跳转、默认折叠 tab 和 SPA 切换。
 
 ## 待解决问题
 
-- `getConversationId()` 应该解析哪种对话 ID 模式？URL 形如 `https://claude.ai/chat/<uuid>`，Unit 02 时确认。
-- claude.ai 的左侧栏是否占据 `position: fixed` 空间？如果是，280px 右侧边栏在较窄视口下可能与消息列重叠。在 Unit 07 侧边栏外壳实现时验证并记录。
-- 流式输出检测（`isStreaming()`）— Unit 02 时找到标志 DOM 信号。候选：`button[aria-label*="Stop"]` 的存在、打字光标元素的存在。
+- 右侧 280px overlay 仍可能遮挡正文右缘；当前按 spec 不推开宿主布局，人工审阅时重点观察是否需要进一步改成更窄宽度或自动收起。
+- 深色主题 token 仍需人工视觉确认；实现已支持自动探测和切换。
 
 ## 架构决策
 

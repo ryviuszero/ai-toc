@@ -10,6 +10,18 @@
 
 下表的所有 token 值都是初稿。会在 Unit 02 通过在浏览器里读取 claude.ai 的实际 computed style 来锁定终值。
 
+## Unit 02 探测记录
+
+浏览器端侦察脚本位于 `context/probes/claude-dom-probe.js`。当前实现确认并使用以下信号：
+
+- 用户消息选择器：`[data-testid="user-message"]`
+- 文本提取：`textContent`，并折叠连续空白；不使用 `innerText`
+- 对话 ID：`location.pathname` 匹配 `/chat/<id>`
+- 流式输出候选信号：`button[aria-label*="Stop"], button[aria-label*="停止"]`
+- 主题探测：优先读取 `<html>` 的 `dark` class / `color-scheme`，再用 `body` 背景亮度兜底
+
+当前 token 值继续采用下表记录的 Claude 近似值；后续视觉微调只应修改 `src/config/tokens.ts` 和本文件。
+
 ## 颜色
 
 所有值以 CSS 自定义属性的形式作用于 `#ctoc-sidebar`。JS 永远不读写裸的颜色——只设置平台的 token 映射。
@@ -26,6 +38,7 @@
 | 活跃条目背景          | `--ctoc-bg-active`             | `rgba(204, 120, 92, 0.10)` | Claude 橘色带透明                |
 | 活跃条目文本          | `--ctoc-text-active`           | `#CC785C`                  | Claude accent 橘色              |
 | 焦点环                | `--ctoc-focus-ring`            | `rgba(204, 120, 92, 0.40)` | accent 的透明态                 |
+| 面板阴影              | `--ctoc-panel-shadow`          | `rgba(0, 0, 0, 0.08)`      | 轻量浮层分离                    |
 
 ### 深色（Claude 深色模式）
 
@@ -39,6 +52,7 @@
 | 活跃条目背景          | `--ctoc-bg-active`             | `rgba(204, 120, 92, 0.18)` |
 | 活跃条目文本          | `--ctoc-text-active`           | `#E8A18A`                  |
 | 焦点环                | `--ctoc-focus-ring`            | `rgba(204, 120, 92, 0.50)` |
+| 面板阴影              | `--ctoc-panel-shadow`          | `rgba(0, 0, 0, 0.28)`      |
 
 这些值**必须在 Unit 02 的浏览器探测中得到验证**。验证步骤写在 `00-build-plan.md` 里。
 
@@ -80,19 +94,23 @@
 | 目录条目、hover 表面    | `--ctoc-radius-sm` | 6px   |
 | （MVP 仅此一档）        | —                  | —     |
 
-侧边栏自身**无圆角**——贴着视口右边缘，像一块原生面板。
+侧边栏面板贴着视口右边缘，但不再占满全高；顶部必须避开 Claude header / Share 区域。面板左上角允许使用 `--ctoc-radius-sm`，用于弱化浮层突兀感。
 
 ## 布局
 
-- **容器**：`position: fixed; right: 0; top: 0; height: 100vh; width: 280px;`，z-index 99998（比 Claude 可能用到的 modal z-index 低一级）。
+- **容器**：`position: fixed; right: 0; top: var(--ctoc-panel-top); bottom: var(--ctoc-panel-bottom); width: 280px;`，z-index 99998（比 Claude 可能用到的 modal z-index 低一级）。`--ctoc-panel-top` 默认为 96px，必须避开 Claude header / Share 操作区；`--ctoc-panel-bottom` 默认为 152px，必须避开 Claude 底部输入框。
 - **侧边栏内部布局**：flex 纵向。Header（固定高度约 44px）+ 可滚动列表区域（`flex: 1`）。没有 footer。
-- **折叠态**：外层固定宽度保持 280px，面板主体通过 `transform: translateX(248px)` 向右移出视口，只留下 32px 边缘按钮。不影响宿主页面内容——侧边栏是 overlay，不是 push 推开。
+- **折叠态 / tab**：默认状态不是完整面板，也不是常驻数字 rail，而是右侧一个贴边、低对比度、半透明的展开 tab。tab 必须避开 Claude 顶部 header/Share 区域和底部输入框，不保留透明遮罩；默认不要像独立浮块一样抢注意力，hover/focus 时再显现。不影响宿主页面内容——侧边栏是 overlay，不是 push 推开。
+- **首次引导**：内容脚本生命周期内第一次在 chat 页面挂载时，在 tab 附近显示一个短暂红圈和箭头，帮助用户发现入口。该提示必须自动淡出，点击 tab 时立即消失，不写入 storage，不长期停留。
+- **展开态**：点击 tab 展开 280px 面板。展开后允许连续点击多个目录项进行导航；点击面板外部或按 Esc 后自动回到 tab，避免长期遮挡正文。
 - **边框**：左侧 1px 边框，使用 `--ctoc-border-default`。
-- **不加阴影**。Claude 的设计语言阴影非常轻；我们对齐。
+- **阴影**：只允许一个很轻的面板阴影，用于让右侧浮层和正文分离；不要使用重阴影或彩色阴影。
 
 ## Header 元素硬约束
 
-侧边栏 header 内**只允许出现两个元素**：
+完整面板内不显示标题 header，列表就是主体。折叠/展开控制统一放在贴边 tab 上，不在面板顶部重复放置。
+
+历史方案中，侧边栏 header 内最多只允许出现两个元素：
 
 1. 标题文字（"对话目录"或类似）
 2. 折叠/展开按钮（一个 chevron）

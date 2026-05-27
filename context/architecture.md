@@ -10,7 +10,7 @@
 | 构建       | Vite（由 WXT 内置驱动）             | TS 编译、HMR、产物输出到 `.output/chrome-mv3/`              |
 | 包管理     | pnpm                                | 安装更快，磁盘占用更小，monorepo 友好                       |
 | UI 渲染    | 原生 DOM + 单一 CSS 文件            | 命令式创建 DOM；不用 React/Vue/Svelte                       |
-| 持久化     | `chrome.storage.local`（含类型）    | 侧边栏折叠状态                                              |
+| 持久化     | 无                                 | MVP 不持久化 UI 状态                                        |
 | 样式       | CSS 自定义属性 + 带前缀的类名       | 所有 token 用 `--ctoc-*` 变量；所有类名用 `ctoc-` 前缀      |
 | DOM 监听   | `MutationObserver` + 定时轮询       | 双策略以抵御 React 重渲染                                   |
 | 可见性追踪 | `IntersectionObserver`              | 高亮当前可见消息对应的目录条目                              |
@@ -26,7 +26,6 @@
 - `entrypoints/content/style.css` — 内容脚本伴随的样式（由 WXT 自动注入）。
 - `src/core/engine.ts` — 平台无关。维护规范的 `items` 数组。持有标题缓存、稳定 ID 生成、变更通知。通过构造函数接收平台适配器；绝不直接 import 适配器。
 - `src/core/observer.ts` — 封装 `MutationObserver` + 定时轮询，共享防抖。只抛出单一的 `change` 事件；不关心变了什么。
-- `src/core/store.ts` — `chrome.storage.local` 的薄封装。异步 get/set，storage 不可用时回退到内存。不关心数据形状。
 - `src/adapters/interface.ts` — 用 TypeScript `interface` 定义适配器契约。新增适配器时编译期就能提示缺少哪个方法。
 - `src/adapters/claude.ts` — 实现 `PlatformAdapter` 接口。持有所有 Claude 专属 DOM 选择器，持有 Claude 的对话 ID 解析，持有 Claude 的主题探测逻辑。
 - `src/ui/sidebar.ts` — 侧边栏外壳：挂载/卸载、折叠/展开、主题应用。不关心消息内容；接收 `items` 并将点击转发给引擎。
@@ -40,16 +39,15 @@
 
 ## 存储模型
 
-- **`chrome.storage.local`**：只存侧边栏 UI 状态——`{ collapsed: boolean }`。读写都通过 `src/core/store.ts` 的类型化封装，禁止业务代码直接调 `chrome.storage`。
 - **仅内存（引擎中）**：TOC items 数组和标题缓存 `Map<stableId, string>`。每次页面加载时从 DOM 重建；不做持久化。
-- **没有远程存储。没有 service worker。没有 background 页**。所有数据存在于页面的内容脚本世界中，以及 `chrome.storage.local`。
+- **没有本地/远程持久化。没有 service worker。没有 background 页**。所有数据存在于页面的内容脚本世界中。
 
 ## Manifest 模型
 
 Unit 01 的 `wxt.config.ts` 必须生成一个最小权限 Manifest V3：
 
 - `matches`: `https://claude.ai/*`
-- `permissions`: `['storage']`
+- `permissions`: `[]`
 - 不声明 `host_permissions`
 - 不声明 `background` 或 service worker
 - 图标路径指向 `public/icons/16.png`、`public/icons/48.png`、`public/icons/128.png`
@@ -112,8 +110,8 @@ export interface PlatformAdapter {
 2. **TS 或 CSS 规则中不出现裸的颜色、字体或间距值**。所有视觉值来自 `tokens.ts` 定义的 CSS 自定义属性，并应用到侧边栏根元素上。
 3. **不能用 `Element.innerText` 提取用户消息内容**。必须用 `textContent`。这就是我们正在修复的 bug。
 4. **不持久修改 claude.ai 自身的 DOM**。扩展只能向 `<body>` 添加自己的侧边栏元素，并应用范围限定在自己类前缀下的 CSS。不允许改变宿主结构，不允许给宿主元素挂业务事件监听器（除 observer 之外）。点击跳转时允许对目标用户消息元素临时添加一个 `ctoc-flash-target` class 来产生闪烁反馈；必须在动画结束后移除，且不得写入消息内容或持久属性。
-5. **不与宿主页面发生命名冲突**。每一个 DOM ID、class 名、CSS 变量、`chrome.storage` 键都用 `ctoc-` 前缀。
+5. **不与宿主页面发生命名冲突**。每一个 DOM ID、class 名、CSS 变量都用 `ctoc-` 前缀。
 6. **不向页面抛出异常**。所有适配器、存储、observer 失败必须被捕获，通过 `console.debug('[CTOC]', …)` 记录。侧边栏失败时安静地降级为"暂无条目"，绝不破坏页面。
-7. **不持久化消息内容**。消息文本只在内存中存在。`chrome.storage` 只存 UI 状态——绝不存消息本体。
+7. **不持久化消息内容**。消息文本只在内存中存在。MVP 不写任何本地或远程存储。
 8. **稳定 ID 不基于全局数组下标**。`items[i].id` 必须由消息文本哈希和同文本出现序号组成，例如 `hash-2` 表示同一文本的第 3 次出现。这样重复的"继续"不会冲突，同时插入不同文本的消息不会改变其他无关消息的 ID。
 9. **TypeScript 必须 strict 模式**。`tsconfig.json` 中 `strict: true` 不可关闭。任何业务代码不允许使用 `any`，需要时用 `unknown` 加类型收窄。
