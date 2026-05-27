@@ -62,7 +62,7 @@ ChatGPT 适配必须保持当前产品哲学：只做用户消息目录、点击
 - 不读取 ChatGPT API、localStorage、IndexedDB、React internals 或任何认证 token。
 - 不主动加载懒加载历史消息；目录只反映当前 DOM 中存在的用户消息。
 - 不对 assistant 回复生成 Markdown heading 目录。
-- 不新增任何持久化权限。
+- 不新增除一次性位置提示标记所需 `storage` 以外的任何持久化权限。
 - 不新增 background/service worker。
 - 不新增设置项或平台开关。
 - 不持久修改 ChatGPT 页面自身 DOM。与 Claude 一样，唯一允许触碰宿主消息元素的是点击跳转时临时添加 `ctoc-flash-target` class，并在动画结束后移除。
@@ -222,7 +222,7 @@ P2 ChatGPT 适配使用一个实现分支：
 产出：
 
 - content script matches 增加确认后的 ChatGPT 域名。
-- 不新增 `permissions`。
+- 除当前全局一次性位置提示标记所需 `storage` 外，不新增其他 `permissions`。
 - 不声明 `host_permissions`。如果构建产物出现额外 host permissions，视为需要先审查的 manifest 变更。
 - 在尚未接入 ChatGPT adapter 前，ChatGPT 页面允许注入 content script，但必须因为没有匹配 adapter 而静默返回，不挂载 UI。
 
@@ -358,7 +358,7 @@ P2 ChatGPT 适配使用一个实现分支：
 5. ChatGPT 生成回复时目录不闪烁、不重复。
 6. ChatGPT 浅色/深色模式下视觉低干扰且与宿主协调。
 7. 引擎和 UI 中不出现 ChatGPT DOM selector。
-8. 不新增后台、设置页、storage 权限或网络请求。
+8. 不新增后台、设置页、除一次性位置提示标记以外的 storage 用途或网络请求。
 9. ChatGPT 页面不被持久修改；临时 flash class 会在动画结束后移除。
 
 ## 开放问题

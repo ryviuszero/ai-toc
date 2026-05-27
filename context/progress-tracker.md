@@ -12,12 +12,21 @@
 
 ## 已完成
 
+- **公开仓库准备**：新增 `README.md` 和 `LICENSE`，说明功能、隐私、本地开发、发布检查和非官方免责声明；README 将 `context/` 标注为可审计的项目笔记。
+- **代码隐私检查脚本**：新增 `scripts/privacy-check.mjs` 和 `package.json` 脚本 `privacy:check`；检查 manifest 权限/matches、禁止 background/host_permissions、禁止网络 API/analytics/`console.log`/`innerText`，并限制 storage 只能出现在 `src/ui/intro-state.ts` 且只能使用 `ctoc_intro_hint_seen`。
+- **Review 修复：一次性提示并发保护**：将 `ctoc_intro_hint_seen` 的写入延后到当前异步挂载通过 `mountVersion` 校验并成为有效 app 之后，避免启动或路由事件重叠时由废弃 mount 消耗首次提示。
+- **发布检查顺序修正**：将 README 和 Chrome Store 发布计划中的命令顺序统一为 `compile` -> `build` -> `privacy:check` -> `zip`，确保隐私检查读取的是最新 `.output/chrome-mv3/manifest.json`，而不是旧构建产物。
+- **隐私政策草案**：新增 `context/specs/03-privacy-policy.md`，使用 Chrome Web Store 发布口径描述本地处理可见对话文本、不传输/不远程存储、`storage` 仅保存 `ctoc_intro_hint_seen` 布尔值；待用户补充 support email 或 issue tracker URL 并选择公开托管位置。
+- **发布图标更新**：使用 imagegen 生成新的抽象目录/跳转图标，不使用 Claude、OpenAI 或 ChatGPT 官方标志；已裁切并替换 `public/icons/16.png`、`48.png`、`128.png`，manifest 路径保持不变。验证：`corepack pnpm build`、`corepack pnpm zip` 通过，发布 zip 已包含新图标。
+- **Chrome Store 发布计划官方对照修订**：按官方 Chrome Web Store 文档修正 `context/specs/02-chrome-store-release.md`：截图尺寸固定为 `1280x800`，隐私披露改为“本地处理可见对话文本、不传输/不存储”，补充 `storage` 与隐私政策一致性、Private trusted testers、promo video/content rating 和 Test Instructions 可选性。
+- **一次性位置提示修复**：将红圈/箭头位置引导从内容脚本生命周期内一次改为安装后全局一次；新增 `src/ui/intro-state.ts`，通过 `chrome.storage.local` 只保存 `ctoc_intro_hint_seen` 布尔值，不保存消息、URL、平台或对话 ID；manifest 增加 `storage` 权限，并同步更新架构、代码规范、UI 上下文和 Chrome Store 发布准备文档。验证：`corepack pnpm compile`、`corepack pnpm build`、`corepack pnpm zip` 通过；`.output/chrome-mv3/manifest.json` 仅含 `storage` permission，无 `host_permissions`、background/service worker。
+- **Chrome Web Store 发布准备文档**：新增 `context/specs/02-chrome-store-release.md`，记录发布前硬性阻塞项、Claude/ChatGPT 人工 QA 矩阵、商店素材尺寸、Store Listing 文案草案、Privacy tab 填写口径、Distribution/Test Instructions 和提交步骤；发布准备先按文档推进，不改实现代码。
 - **P2-01.1 — ChatGPT DOM probe**：新增 `context/probes/chatgpt-dom-probe.js` 作为真实 ChatGPT 对话页探测脚本；目标验证项覆盖 user message selector、文本提取、conversation id、scroll container、streaming stop 信号、主题和右侧布局安全区。本机浏览器自动化被沙箱拦截，后续通过手工 QA 截图反馈完成 ChatGPT 收起态可见性和 Claude 回归验证。
-- **P2-01.2 — Manifest matches**：content script matches 增加 `https://chatgpt.com/*` 和 `https://chat.openai.com/*`；仍不声明 `permissions`、`host_permissions`、background/service worker。验证：`corepack pnpm compile` 通过。
+- **P2-01.2 — Manifest matches**：content script matches 增加 `https://chatgpt.com/*` 和 `https://chat.openai.com/*`；当时仍不声明 `permissions`、`host_permissions`、background/service worker。后续一次性位置提示修复已引入 `storage` 权限。验证：`corepack pnpm compile` 通过。
 - **P2-01.3 — Adapter registry**：新增 `src/adapters/registry.ts` 与稳定 `PlatformId`；入口按 host 选择当前 adapter，debug window 指向当前 adapter，ThemeManager 不再使用 `PlatformAdapter.name` 作为 token key。验证：`corepack pnpm compile` 通过。
 - **P2-01.4 — ChatGPT adapter**：新增 `src/adapters/chatgpt.ts`；ChatGPT 专属 selector 只在该文件中，支持 `/c/<conversation-id>`、用户消息文本规范化、document scroll container、stop 按钮 streaming 辅助信号和主题探测；无可靠正文容器的用户消息返回空文本，由 engine 跳过。验证：`corepack pnpm compile` 通过。
 - **P2-01.5 — ChatGPT theme tokens**：`src/config/tokens.ts` 改为 `PlatformId -> ThemeMode -> tokens`，新增 ChatGPT 浅色/深色 token；Claude token 保留。验证：`corepack pnpm compile` 通过。
-- **P2-01.6 — End-to-end polish（构建部分）**：`corepack pnpm compile`、`corepack pnpm build`、`corepack pnpm zip` 通过；`.output/chrome-mv3/manifest.json` 仅包含三组 content script matches，无 `permissions`、`host_permissions`、background/service worker。静态检查确认 ChatGPT DOM selector 只出现在 `src/adapters/chatgpt.ts`，未引入 `innerText`、`console.log` 或 `any`。
+- **P2-01.6 — End-to-end polish（构建部分）**：`corepack pnpm compile`、`corepack pnpm build`、`corepack pnpm zip` 通过；当时 `.output/chrome-mv3/manifest.json` 仅包含三组 content script matches，无 `permissions`、`host_permissions`、background/service worker。后续一次性位置提示修复已引入 `storage` 权限。静态检查确认 ChatGPT DOM selector 只出现在 `src/adapters/chatgpt.ts`，未引入 `innerText`、`console.log` 或 `any`。
 - **P2-01.6 — ChatGPT 折叠 tab 可见性修复**：根据手工 QA 反馈，ChatGPT 首次引导提示消失后 tab 看起来也消失；原因是 rail 默认背景仍使用透明值。已改为使用 `--ctoc-bg-tab`，并提高 ChatGPT 浅/深色 tab token 的不透明度，确保提示淡出后仍保留低干扰但可见的右侧入口。验证：`corepack pnpm compile`、`corepack pnpm build`、`corepack pnpm zip` 通过。
 - **P2-01.6 — ChatGPT 折叠 tab 可见性修复 2**：根据截图反馈，提示消失后右侧区域连 chevron 都不可见。为避免 tab 贴边后被 ChatGPT 右侧内容/浏览器滚动条视觉吞掉，新增 `--ctoc-tab-inset-inline-end` 平台 token；Claude 保持 `0px`，ChatGPT 的 tab 和首次提示内收 `12px`，并给 rail 加 `--ctoc-border-default` 边框，面板本身仍贴右边。验证：`corepack pnpm compile`、`corepack pnpm build`、`corepack pnpm zip` 通过。
 - **P2-01.6 — ChatGPT 折叠 tab 视觉微调**：根据手工截图反馈，收起态入口可见但偏独立按钮感。ChatGPT 平台 token 将 tab 缩窄为 `22px`、高度收为 `34px + space-4`、右侧内收改为 `10px`；rail 增加轻量 token 阴影，hover/focus 时略增强，让入口更像贴边把手而不是浮动按钮。验证：`corepack pnpm compile`、`corepack pnpm build`、`corepack pnpm zip` 通过。
@@ -45,7 +54,7 @@
 - **Tab 可见度与面板精简**：tab 改为与 Claude 左侧按钮接近的常规可见度，不再默认半透明；展开态和折叠态共用同一个贴边 tab；移除面板内“对话目录”标题，降低冗余 UI。
 - **扩展图标**：替换 WXT 默认拼图图标，生成 `public/icons/16.png`、`48.png`、`128.png`；视觉采用 Claude 近似浅底、橘色 accent 和抽象目录条目，不使用 Claude 官方标志。
 - **目录点击交互修正**：展开目录后点击条目只执行跳转，不再立即自动收起；用户可连续点击多个标题，仍可通过外部点击或 Esc 收起。
-- **加载兜底与首次引导**：入口增加轻量 route reconcile 轮询和 `pageshow`/`popstate` 兜底，降低 Claude SPA 导航漏触发时不挂载的概率；内容脚本生命周期内首次挂载时显示一次红圈和箭头提示右侧 tab 位置，自动淡出且不写入 storage。
+- **加载兜底与首次引导**：入口增加轻量 route reconcile 轮询和 `pageshow`/`popstate` 兜底，降低 Claude SPA 导航漏触发时不挂载的概率；当时内容脚本生命周期内首次挂载时显示一次红圈和箭头提示右侧 tab 位置，自动淡出且不写入 storage。后续一次性位置提示修复已改为安装后全局一次。
 - **Review 修复**：路由挂载增加版本 token，避免 SPA 快速切换时旧异步挂载覆盖新页面；清理已移除 header 对应的死代码和 CSS。
 - **Review 修复 2**：移除未使用的 Store/storage 路径和 `storage` 权限，挂载流程恢复同步；上下文文件同步改为“默认折叠、不持久化 UI 状态”。
 - **Review 修复 3**：按当前实际 UI 更新产品概述；面板阴影颜色移入 token，避免 CSS 裸色值。
@@ -65,7 +74,7 @@
 
 ## 下一步
 
-- 合并 `feat/p2-01-chatgpt-adapter` 前做最终 diff 审阅；如需要提交，按当前未提交变更整理为 P2-01 ChatGPT adapter 提交。
+- 补充 `context/specs/03-privacy-policy.md` 中的 support email 或 issue tracker URL，并选择公开托管位置生成隐私政策 URL；随后准备 `1280x800` 截图和 `440x280` small promo tile。
 
 ## 待解决问题
 

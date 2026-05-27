@@ -10,7 +10,7 @@
 | 构建       | Vite（由 WXT 内置驱动）             | TS 编译、HMR、产物输出到 `.output/chrome-mv3/`              |
 | 包管理     | pnpm                                | 安装更快，磁盘占用更小，monorepo 友好                       |
 | UI 渲染    | 原生 DOM + 单一 CSS 文件            | 命令式创建 DOM；不用 React/Vue/Svelte                       |
-| 持久化     | 无                                 | MVP 不持久化 UI 状态                                        |
+| 持久化     | `chrome.storage.local`             | 只记录一次性引导提示是否已展示；不持久化消息或 UI 折叠状态 |
 | 样式       | CSS 自定义属性 + 带前缀的类名       | 所有 token 用 `--ctoc-*` 变量；所有类名用 `ctoc-` 前缀      |
 | DOM 监听   | `MutationObserver` + 定时轮询       | 双策略以抵御 React 重渲染                                   |
 | 可见性追踪 | `IntersectionObserver`              | 高亮当前可见消息对应的目录条目                              |
@@ -31,6 +31,7 @@
 - `src/adapters/claude.ts` — 实现 `PlatformAdapter` 接口。持有所有 Claude 专属 DOM 选择器，持有 Claude 的对话 ID 解析，持有 Claude 的主题探测逻辑。
 - `src/adapters/chatgpt.ts` — 实现 `PlatformAdapter` 接口。持有所有 ChatGPT 专属 DOM 选择器，持有 ChatGPT 的 `/c/<id>` 对话 ID 解析、文本提取、流式信号和主题探测逻辑。
 - `src/ui/sidebar.ts` — 侧边栏外壳：挂载/卸载、折叠/展开、主题应用。不关心消息内容；接收 `items` 并将点击转发给引擎。
+- `src/ui/intro-state.ts` — 一次性引导提示状态。通过 `chrome.storage.local` 只保存 `ctoc_intro_hint_seen` 布尔值；失败时静默降级为不显示提示。
 - `src/ui/list.ts` — 渲染目录条目列表。纯渲染：输入 `items`，输出 DOM。
 - `src/ui/theme.ts` — 观察 `<html>` 上标志浅色/深色模式的 class 变化；将对应的 CSS 自定义属性集应用到侧边栏根元素。
 - `src/config/defaults.ts` — 面向用户的默认配置（宽度、位置、防抖等）。入口启动时 import。
@@ -41,22 +42,23 @@
 
 ## 存储模型
 
-- **仅内存（引擎中）**：TOC items 数组和标题缓存 `Map<stableId, string>`。每次页面加载时从 DOM 重建；不做持久化。
-- **没有本地/远程持久化。没有 service worker。没有 background 页**。所有数据存在于页面的内容脚本世界中。
+- **仅内存（引擎中）**：TOC items 数组和标题缓存 `Map<stableId, string>`。每次页面加载时从 DOM 重建；消息文本不做持久化。
+- **`chrome.storage.local`**：只保存 `ctoc_intro_hint_seen: true`，用于让位置引导提示在安装后的第一次对话页挂载后不再重复出现。该值不包含消息文本、URL、平台、账号或对话 ID。
+- **没有远程持久化。没有 service worker。没有 background 页**。所有目录数据存在于页面的内容脚本世界中。
 
 ## Manifest 模型
 
 当前 `wxt.config.ts` / content script 必须生成一个最小权限 Manifest V3：
 
 - `matches`: `https://claude.ai/*`、`https://chatgpt.com/*`、`https://chat.openai.com/*`
-- `permissions`: `[]`
+- `permissions`: `["storage"]`
 - 不声明 `host_permissions`
 - 不声明 `background` 或 service worker
 - 图标路径指向 `public/icons/16.png`、`public/icons/48.png`、`public/icons/128.png`
 
 内容脚本会注入支持平台的所有匹配页面，以便覆盖从首页或列表页经 SPA 路由进入对话的路径；但只有 Claude 的 `/chat/<id>` 或 ChatGPT 的 `/c/<id>` 才挂载侧边栏和目录逻辑。非对话页面静默返回，不打印 `[CTOC] loaded`，不挂载 UI。
 
-Unit 01 使用临时占位 PNG 作为扩展图标；正式图标属于 Unit 11 抛光打磨。后续若要扩大 matches 到其他域名、增加 host permissions 或加入 background，必须先更新本文件和构建计划。
+Unit 01 使用临时占位 PNG 作为扩展图标；正式图标属于 Unit 11 抛光打磨。后续若要扩大 matches 到其他域名、增加 host permissions、加入 background，或持久化除一次性引导标记以外的任何数据，必须先更新本文件和构建计划。
 
 ## 认证与访问模型
 
