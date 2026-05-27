@@ -1,5 +1,5 @@
 import './style.css';
-import { claudeAdapter } from '../../src/adapters/claude';
+import { getPlatformForHost, type PlatformRegistryEntry } from '../../src/adapters/registry';
 import type { PlatformAdapter } from '../../src/adapters/interface';
 import { ROUTE_RECONCILE_INTERVAL_MS } from '../../src/config/defaults';
 import { TocEngine } from '../../src/core/engine';
@@ -17,19 +17,19 @@ interface AppInstance {
   destroy(): void;
 }
 
-const adapter = claudeAdapter;
+const platform = getPlatformForHost(window.location.host);
 let app: AppInstance | null = null;
 let hasShownIntro = false;
 
 export default defineContentScript({
-  matches: ['https://claude.ai/*'],
+  matches: ['https://claude.ai/*', 'https://chatgpt.com/*', 'https://chat.openai.com/*'],
   main(ctx): void {
-    if (!adapter.match(window.location.host)) {
+    if (platform === null) {
       return;
     }
 
     const debugWindow = window as CtocDebugWindow;
-    debugWindow.__ctoc_debug_adapter = adapter;
+    debugWindow.__ctoc_debug_adapter = platform.adapter;
 
     const reconcile = (): void => {
       mountForCurrentRoute(debugWindow);
@@ -49,7 +49,11 @@ export default defineContentScript({
 });
 
 function mountForCurrentRoute(debugWindow: CtocDebugWindow): void {
-  const conversationId = adapter.getConversationId();
+  if (platform === null) {
+    return;
+  }
+
+  const conversationId = platform.adapter.getConversationId();
 
   if (conversationId === null) {
     app?.destroy();
@@ -67,7 +71,7 @@ function mountForCurrentRoute(debugWindow: CtocDebugWindow): void {
 
   app?.destroy();
   try {
-    app = createApp(conversationId, debugWindow);
+    app = createApp(platform, conversationId, debugWindow);
   } catch (err) {
     app = null;
     console.debug('[CTOC] mount:', err);
@@ -75,6 +79,7 @@ function mountForCurrentRoute(debugWindow: CtocDebugWindow): void {
 }
 
 function createApp(
+  platformEntry: PlatformRegistryEntry,
   conversationId: string,
   debugWindow: CtocDebugWindow
 ): AppInstance {
@@ -82,8 +87,8 @@ function createApp(
   hasShownIntro = true;
 
   const sidebar = new Sidebar({ showIntro });
-  const theme = new ThemeManager(adapter, sidebar.element);
-  const engine = new TocEngine(adapter);
+  const theme = new ThemeManager(platformEntry.id, platformEntry.adapter, sidebar.element);
+  const engine = new TocEngine(platformEntry.adapter);
   let activeId: string | null = null;
   const observer = new ChangeObserver(() => {
     engine.scan();

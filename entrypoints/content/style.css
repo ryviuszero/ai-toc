@@ -39,7 +39,7 @@
 .ctoc-sidebar__rail {
   position: absolute;
   inset-block-start: var(--ctoc-floating-toggle-top);
-  inset-inline-end: 0;
+  inset-inline-end: var(--ctoc-tab-inset-inline-end);
   display: none;
   align-items: center;
   justify-content: center;
@@ -65,6 +65,10 @@
 .ctoc-sidebar__rail,
 .ctoc-sidebar--collapsed .ctoc-sidebar__rail {
   display: flex;
+}
+
+#ctoc-sidebar[data-ctoc-platform="chatgpt"] .ctoc-sidebar__rail {
+  background: var(--ctoc-bg-tab);
 }
 
 .ctoc-sidebar__rail:hover,
@@ -105,7 +109,7 @@
 .ctoc-sidebar__intro-hint {
   position: absolute;
   inset-block-start: var(--ctoc-floating-toggle-top);
-  inset-inline-end: 0;
+  inset-inline-end: var(--ctoc-tab-inset-inline-end);
   width: var(--ctoc-intro-width);
   height: var(--ctoc-intro-height);
   opacity: 0;

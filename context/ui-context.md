@@ -1,14 +1,14 @@
 # UI 上下文
 
-## 主题策略：寄生于 Claude
+## 主题策略：寄生于宿主
 
-扩展不发明自己的视觉语言。它镜像 claude.ai 的视觉语言，让侧边栏读起来像页面的一部分而不是一层覆盖物。由此衍生出三条具体规则：
+扩展不发明自己的视觉语言。它镜像当前宿主页面的视觉语言，让侧边栏读起来像页面的一部分而不是一层覆盖物。由此衍生出三条具体规则：
 
 1. **继承宿主字体栈**。永远不设置 `font-family`。侧边栏用 `<body>` 当前渲染的字体。
-2. **自动跟随宿主主题**。探测 Claude 当前的浅色/深色模式，应用对应的 token 集；主题切换时重新探测。
-3. **强调克制而非舍弃**。借用 Claude 的橘色 accent 仅用于"当前活跃条目"的高亮，其余一律保持中性。
+2. **自动跟随宿主主题**。探测当前平台的浅色/深色模式，应用对应的 token 集；主题切换时重新探测。
+3. **强调克制而非舍弃**。只借用当前宿主的低调 accent 用于"当前活跃条目"的高亮，其余一律保持中性。
 
-下表的所有 token 值都是初稿。会在 Unit 02 通过在浏览器里读取 claude.ai 的实际 computed style 来锁定终值。
+下表的 token 值按平台分派。Claude 值来自 P1 浏览器探测和后续视觉回归；ChatGPT 值来自 P2 实现和手工 QA 反馈。后续视觉微调应同步修改 `src/config/tokens.ts` 和本文件。
 
 ## Unit 02 探测记录
 
@@ -54,7 +54,15 @@
 | 焦点环                | `--ctoc-focus-ring`            | `rgba(204, 120, 92, 0.50)` |
 | 面板阴影              | `--ctoc-panel-shadow`          | `rgba(0, 0, 0, 0.28)`      |
 
-这些值**必须在 Unit 02 的浏览器探测中得到验证**。验证步骤写在 `00-build-plan.md` 里。
+这些值已经在 Claude P1 探测和后续回归中使用；后续如调整 Claude 视觉，应继续通过浏览器回归确认。
+
+### ChatGPT 浅色
+
+P2 当前值记录在 `src/config/tokens.ts` 的 `PLATFORM_TOKENS.chatgpt.light`。采用 ChatGPT 近似白色 surface、中性正文和绿色 accent；收起态 tab 通过低透明 surface 和 `--ctoc-tab-inset-inline-end` 融入背景，同时保留可发现性。
+
+### ChatGPT 深色
+
+P2 当前值记录在 `src/config/tokens.ts` 的 `PLATFORM_TOKENS.chatgpt.dark`。采用 ChatGPT 近似深灰 surface、中性浅色正文和绿色 accent；深色主题仍建议在发布前做一次人工视觉抽查。
 
 ## 字体
 
@@ -94,13 +102,13 @@
 | 目录条目、hover 表面    | `--ctoc-radius-sm` | 6px   |
 | （MVP 仅此一档）        | —                  | —     |
 
-侧边栏面板贴着视口右边缘，但不再占满全高；顶部必须避开 Claude header / Share 区域。面板左上角允许使用 `--ctoc-radius-sm`，用于弱化浮层突兀感。
+侧边栏面板贴着视口右边缘，但不再占满全高；顶部必须避开宿主 header / 分享等顶部操作区。面板左上角允许使用 `--ctoc-radius-sm`，用于弱化浮层突兀感。
 
 ## 布局
 
-- **容器**：`position: fixed; right: 0; top: var(--ctoc-panel-top); bottom: var(--ctoc-panel-bottom); width: 280px;`，z-index 99998（比 Claude 可能用到的 modal z-index 低一级）。`--ctoc-panel-top` 默认为 96px，必须避开 Claude header / Share 操作区；`--ctoc-panel-bottom` 默认为 152px，必须避开 Claude 底部输入框。
+- **容器**：`position: fixed; right: 0; top: var(--ctoc-panel-top); bottom: var(--ctoc-panel-bottom); width: 280px;`，z-index 99998（低于宿主可能用到的 modal z-index）。`--ctoc-panel-top` 默认为 96px，必须避开宿主 header / 分享等顶部操作区；`--ctoc-panel-bottom` 默认为 152px，必须避开宿主底部输入框。
 - **侧边栏内部布局**：flex 纵向。Header（固定高度约 44px）+ 可滚动列表区域（`flex: 1`）。没有 footer。
-- **折叠态 / tab**：默认状态不是完整面板，也不是常驻数字 rail，而是右侧一个贴边、低对比度、半透明的展开 tab。tab 必须避开 Claude 顶部 header/Share 区域和底部输入框，不保留透明遮罩；默认不要像独立浮块一样抢注意力，hover/focus 时再显现。不影响宿主页面内容——侧边栏是 overlay，不是 push 推开。
+- **折叠态 / tab**：默认状态不是完整面板，也不是常驻数字 rail，而是右侧一个贴边、低对比度、半透明的展开 tab。tab 必须避开宿主顶部操作区和底部输入框，不保留透明遮罩；默认不要像独立浮块一样抢注意力，hover/focus 时再显现。不影响宿主页面内容——侧边栏是 overlay，不是 push 推开。
 - **首次引导**：内容脚本生命周期内第一次在 chat 页面挂载时，在 tab 附近显示一个短暂红圈和箭头，帮助用户发现入口。该提示必须自动淡出，点击 tab 时立即消失，不写入 storage，不长期停留。
 - **展开态**：点击 tab 展开 280px 面板。展开后允许连续点击多个目录项进行导航；点击面板外部或按 Esc 后自动回到 tab，避免长期遮挡正文。
 - **边框**：左侧 1px 边框，使用 `--ctoc-border-default`。

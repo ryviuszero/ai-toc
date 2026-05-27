@@ -1,12 +1,13 @@
 // Theme token application for the sidebar.
 import type { PlatformAdapter } from '../adapters/interface';
-import { CLAUDE_TOKENS, STATIC_TOKENS } from '../config/tokens';
-import type { ThemeMode } from '../types';
+import { getPlatformTokens, STATIC_TOKENS } from '../config/tokens';
+import type { PlatformId, ThemeMode } from '../types';
 
 export class ThemeManager {
   private _unsubscribe: (() => void) | null = null;
 
   constructor(
+    private readonly _platformId: PlatformId,
     private readonly _adapter: PlatformAdapter,
     private readonly _root: HTMLElement
   ) {}
@@ -23,8 +24,9 @@ export class ThemeManager {
 
   apply(mode: ThemeMode): void {
     this._applyTokens(STATIC_TOKENS);
-    this._applyTokens(CLAUDE_TOKENS[mode]);
+    this._applyTokens(getPlatformTokens(this._platformId, mode));
     this._root.dataset.ctocTheme = mode;
+    this._root.dataset.ctocPlatform = this._platformId;
   }
 
   private _applyTokens(tokens: Record<string, string>): void {
