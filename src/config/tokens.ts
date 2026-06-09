@@ -17,9 +17,7 @@ export const PLATFORM_TOKENS: Record<PlatformId, Record<ThemeMode, CssTokenMap>>
       '--ctoc-bg-active': 'rgba(204, 120, 92, 0.10)',
       '--ctoc-text-active': '#CC785C',
       '--ctoc-focus-ring': 'rgba(204, 120, 92, 0.40)',
-      '--ctoc-flash-color': 'rgba(204, 120, 92, 0.70)',
-      '--ctoc-intro-color': '#D5482F',
-      '--ctoc-intro-shadow': 'rgba(213, 72, 47, 0.18)'
+      '--ctoc-flash-color': 'rgba(204, 120, 92, 0.70)'
     },
     dark: {
       '--ctoc-bg-surface': '#262624',
@@ -33,9 +31,7 @@ export const PLATFORM_TOKENS: Record<PlatformId, Record<ThemeMode, CssTokenMap>>
       '--ctoc-bg-active': 'rgba(204, 120, 92, 0.18)',
       '--ctoc-text-active': '#E8A18A',
       '--ctoc-focus-ring': 'rgba(204, 120, 92, 0.50)',
-      '--ctoc-flash-color': 'rgba(204, 120, 92, 0.82)',
-      '--ctoc-intro-color': '#F06A4F',
-      '--ctoc-intro-shadow': 'rgba(240, 106, 79, 0.22)'
+      '--ctoc-flash-color': 'rgba(204, 120, 92, 0.82)'
     }
   },
   chatgpt: {
@@ -51,9 +47,7 @@ export const PLATFORM_TOKENS: Record<PlatformId, Record<ThemeMode, CssTokenMap>>
       '--ctoc-bg-active': 'rgba(16, 163, 127, 0.10)',
       '--ctoc-text-active': '#0F7B63',
       '--ctoc-focus-ring': 'rgba(16, 163, 127, 0.38)',
-      '--ctoc-flash-color': 'rgba(16, 163, 127, 0.68)',
-      '--ctoc-intro-color': '#10A37F',
-      '--ctoc-intro-shadow': 'rgba(16, 163, 127, 0.18)'
+      '--ctoc-flash-color': 'rgba(16, 163, 127, 0.68)'
     },
     dark: {
       '--ctoc-bg-surface': '#212121',
@@ -67,9 +61,7 @@ export const PLATFORM_TOKENS: Record<PlatformId, Record<ThemeMode, CssTokenMap>>
       '--ctoc-bg-active': 'rgba(25, 195, 125, 0.18)',
       '--ctoc-text-active': '#7ED7B8',
       '--ctoc-focus-ring': 'rgba(25, 195, 125, 0.46)',
-      '--ctoc-flash-color': 'rgba(25, 195, 125, 0.78)',
-      '--ctoc-intro-color': '#19C37D',
-      '--ctoc-intro-shadow': 'rgba(25, 195, 125, 0.22)'
+      '--ctoc-flash-color': 'rgba(25, 195, 125, 0.78)'
     }
   }
 };
@@ -83,8 +75,6 @@ export const STATIC_TOKENS: CssTokenMap = {
   '--ctoc-width': '280px',
   '--ctoc-edge-width': '32px',
   '--ctoc-rail-width': '28px',
-  '--ctoc-intro-width': '112px',
-  '--ctoc-intro-height': '96px',
   '--ctoc-panel-top': '96px',
   '--ctoc-panel-bottom': '152px',
   '--ctoc-floating-toggle-top': '50%',
@@ -106,6 +96,5 @@ export const STATIC_TOKENS: CssTokenMap = {
   '--ctoc-collapse-duration': '180ms',
   '--ctoc-hover-duration': '120ms',
   '--ctoc-active-duration': '150ms',
-  '--ctoc-flash-duration': '1200ms',
-  '--ctoc-intro-duration': '4500ms'
+  '--ctoc-flash-duration': '1200ms'
 };

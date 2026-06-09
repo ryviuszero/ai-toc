@@ -109,7 +109,7 @@ P2 当前值记录在 `src/config/tokens.ts` 的 `PLATFORM_TOKENS.chatgpt.dark`�
 - **容器**：`position: fixed; right: 0; top: var(--ctoc-panel-top); bottom: var(--ctoc-panel-bottom); width: 280px;`，z-index 99998（低于宿主可能用到的 modal z-index）。`--ctoc-panel-top` 默认为 96px，必须避开宿主 header / 分享等顶部操作区；`--ctoc-panel-bottom` 默认为 152px，必须避开宿主底部输入框。
 - **侧边栏内部布局**：flex 纵向。Header（固定高度约 44px）+ 可滚动列表区域（`flex: 1`）。没有 footer。
 - **折叠态 / tab**：默认状态不是完整面板，也不是常驻数字 rail，而是右侧一个贴边、低对比度、半透明的展开 tab。tab 必须避开宿主顶部操作区和底部输入框，不保留透明遮罩；默认不要像独立浮块一样抢注意力，hover/focus 时再显现。不影响宿主页面内容——侧边栏是 overlay，不是 push 推开。
-- **首次引导**：安装后第一次在支持平台的对话页面挂载时，在 tab 附近显示一个短暂红圈和箭头，帮助用户发现入口。该提示必须自动淡出，点击 tab 时立即消失，并通过 `chrome.storage.local` 的 `ctoc_intro_hint_seen` 布尔值保证后续不再重复出现；不得保存消息、URL、平台或对话 ID。
+- **入口发现**：扩展运行时不显示额外红圈、箭头或 toast。右侧 tab 的位置通过 Chrome Web Store 截图和说明引导；页面内只保留低干扰贴边 tab。
 - **展开态**：点击 tab 展开 280px 面板。展开后允许连续点击多个目录项进行导航；点击面板外部或按 Esc 后自动回到 tab，避免长期遮挡正文。
 - **边框**：左侧 1px 边框，使用 `--ctoc-border-default`。
 - **阴影**：只允许一个很轻的面板阴影，用于让右侧浮层和正文分离；不要使用重阴影或彩色阴影。

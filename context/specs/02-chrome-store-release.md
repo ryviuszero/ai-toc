@@ -12,12 +12,12 @@
 ## 当前发布候选
 
 - 扩展名：`AI Chat TOC`
-- 版本：`0.1.0`
+- 版本：`0.1.1`
 - 支持平台：Claude、ChatGPT
 - 包管理：pnpm
 - 技术形态：Manifest V3 内容脚本扩展
 - 发布包命令：`corepack pnpm zip`
-- 发布包路径：`.output/claude-toc-extension-0.1.0-chrome.zip`
+- 发布包路径：`.output/claude-toc-extension-0.1.1-chrome.zip`
 
 发布前必须重新生成 zip，不要复用旧产物。
 
@@ -36,13 +36,13 @@ corepack pnpm zip
 - `corepack pnpm build` 通过。
 - `corepack pnpm privacy:check` 通过，且检查的是刚生成的 `.output/chrome-mv3/manifest.json`。
 - `corepack pnpm zip` 通过。
-- `.output/chrome-mv3/manifest.json` 只包含 `storage` permission，不包含 `host_permissions`、`background` 或 service worker。
+- `.output/chrome-mv3/manifest.json` 不包含 `permissions`、`host_permissions`、`background` 或 service worker。
 - content script matches 只覆盖当前支持平台域名：
   - `https://claude.ai/*`
   - `https://chatgpt.com/*`
   - `https://chat.openai.com/*`
 - 源码中无远程脚本加载、analytics SDK、外部 API 调用或用户数据上报。
-- 源码中 `chrome.storage` 只用于 `src/ui/intro-state.ts` 的一次性引导标记；无 `chrome.identity` 或其他未在架构中声明的权限路径。
+- 源码中不使用 `chrome.storage`、`chrome.identity` 或其他未在架构中声明的权限路径。
 - 源码中无 `console.log`。
 - 源码中不使用 `innerText` 提取消息正文。
 - Claude 和 ChatGPT 人工 QA 均完成。
@@ -135,6 +135,8 @@ AI Chat TOC adds a lightweight table-of-contents sidebar to long Claude and Chat
 
 It lists your own messages in order, so you can jump back to earlier questions without manually scrolling through the entire thread. The sidebar stays collapsed by default, follows the host page theme, and only appears on supported conversation pages.
 
+After installation, open a Claude or ChatGPT conversation page and look for the small tab on the right side of the screen. Click it to open the conversation table of contents.
+
 Core features:
 - User-message table of contents for long conversations
 - Click any item to jump back to that message
@@ -150,7 +152,7 @@ Privacy:
 - No message upload
 - Visible conversation text is processed locally on the page to build the table of contents
 - No local or remote storage of conversation content
-- Only a local boolean flag is stored to avoid showing the one-time tab discovery hint repeatedly
+- No extension API permissions are requested
 
 AI Chat TOC is not affiliated with Anthropic, Claude, OpenAI, or ChatGPT.
 ```
@@ -173,12 +175,10 @@ AI Chat TOC provides a lightweight table-of-contents sidebar for supported AI ch
 
 ### Permissions justification
 
-当前 manifest 只应声明 `storage` 权限。如果 Dashboard 显示其他需要解释的权限，先停止提交并检查 manifest；不要为了过审临时编造解释。
-
-`storage` 权限说明草案：
+当前 manifest 不应声明 extension API permissions。如果 Dashboard 显示需要解释的 `storage`、`tabs`、`activeTab` 或其他权限，先停止提交并检查 manifest；不要为了过审临时编造解释。
 
 ```text
-The storage permission is used only to remember whether the one-time tab discovery hint has already been shown. It does not store conversation content, URLs, account data, or user preferences.
+AI Chat TOC does not request extension API permissions.
 ```
 
 ### Remote code
@@ -203,7 +203,7 @@ The extension processes visible conversation text locally on the page to build t
 
 - 内容脚本会读取当前页面 DOM 中已经可见的用户消息文本，用于在同一页面内生成目录。
 - 消息文本只存在于页面内存中。
-- 扩展只向 `chrome.storage.local` 写入一个布尔值，用于避免重复显示一次性位置提示。
+- 扩展不写入 `chrome.storage.local` 或其他本地持久化存储。
 - 扩展不发送网络请求。
 - 扩展不调用 Claude、OpenAI 或任何第三方 API。
 - 扩展不使用 analytics。
@@ -218,7 +218,7 @@ The extension processes visible conversation text locally on the page to build t
 - 不持久化对话内容。
 - 不发送网络请求。
 - 不出售、不共享用户数据。
-- `chrome.storage.local` 只保存一个一次性位置提示布尔值。
+- 扩展不请求 extension API permissions。
 - 支持联系邮箱或 issue URL。
 
 ## Distribution 设置
@@ -263,7 +263,7 @@ The extension does not require a separate extension account, backend service, AP
 7. 在 Chrome 中加载 `.output/chrome-mv3` 做人工 QA。
 8. 准备 store icon、`1280x800` 截图、small promo tile、隐私政策 URL。
 9. 登录 Chrome Developer Dashboard。
-10. Add new item，上传 `.output/claude-toc-extension-0.1.0-chrome.zip`。
+10. Add new item，上传 `.output/claude-toc-extension-0.1.1-chrome.zip`。
 11. 填写 Store Listing。
 12. 填写 Privacy。
 13. 设置 Distribution。
@@ -282,7 +282,7 @@ The extension does not require a separate extension account, backend service, AP
 ## 不要做
 
 - 不为上架临时扩大权限。
-- 不使用 storage 保存折叠状态、对话内容、URL、账号或平台信息；`storage` 仅用于一次性位置提示标记。
+- 不使用 storage 保存折叠状态、对话内容、URL、账号或平台信息。
 - 不添加 background/service worker。
 - 不添加 analytics 或远程配置。
 - 不使用官方品牌 logo。

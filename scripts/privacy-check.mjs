@@ -7,9 +7,7 @@ const allowedMatches = [
   'https://chatgpt.com/*',
   'https://claude.ai/*'
 ].sort();
-const allowedPermissions = ['storage'];
-const storageFile = path.normalize('src/ui/intro-state.ts');
-const allowedStorageKey = 'ctoc_intro_hint_seen';
+const allowedPermissions = [];
 
 const failures = [];
 
@@ -109,17 +107,8 @@ async function checkSourcePrivacy() {
     }
 
     const usesStorage = /\b(?:browser|chrome)\.storage\b/.test(text);
-    if (usesStorage && normalized !== storageFile) {
-      fail(`${file}: storage API is only allowed in ${storageFile}.`);
-    }
-
-    if (normalized === storageFile) {
-      const storageKeys = [...text.matchAll(/ctoc_[a-z0-9_]+/g)].map((match) => match[0]);
-      for (const key of storageKeys) {
-        if (key !== allowedStorageKey) {
-          fail(`${file}: unexpected storage key ${key}.`);
-        }
-      }
+    if (usesStorage) {
+      fail(`${file}: storage API is not allowed.`);
     }
   }
 }

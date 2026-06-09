@@ -6,4 +6,3 @@ export const OBSERVER_POLL_INTERVAL_MS = 1000;
 export const ROUTE_RECONCILE_INTERVAL_MS = 1000;
 export const TITLE_MAX_LENGTH = 60;
 export const FLASH_DURATION_MS = 1200;
-export const INTRO_HINT_DURATION_MS = 4500;

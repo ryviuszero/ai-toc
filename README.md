@@ -18,7 +18,6 @@ Non-conversation pages are ignored.
 - Click any item to jump back to that message
 - Current visible message highlight while scrolling
 - Default collapsed tab to avoid covering the chat
-- One-time tab discovery hint after installation
 - Automatic light and dark theme matching
 - No account, backend, analytics, or external API calls
 
@@ -26,7 +25,7 @@ Non-conversation pages are ignored.
 
 AI Chat TOC processes visible conversation text locally in the browser tab to build the table of contents. It does not transmit, sell, share, or remotely store conversation content.
 
-The extension uses `chrome.storage.local` only for a single boolean flag, `ctoc_intro_hint_seen`, to avoid showing the one-time tab discovery hint repeatedly.
+The extension does not store conversation content, URLs, account data, or user preferences.
 
 See [Privacy Policy](context/specs/03-privacy-policy.md).
 

@@ -1,28 +1,21 @@
 // Sidebar shell and collapsed-state behavior.
-import { INTRO_HINT_DURATION_MS } from '../config/defaults';
 import type { TocItem } from '../types';
 import { TocList } from './list';
 
 type ItemClickHandler = (id: string) => void;
-
-interface SidebarOptions {
-  showIntro: boolean;
-}
 
 export class Sidebar {
   private readonly _root: HTMLElement;
   private readonly _panel: HTMLElement;
   private readonly _rail: HTMLElement;
   private readonly _railToggleButton: HTMLButtonElement;
-  private readonly _introHint: HTMLElement | null;
   private readonly _list = new TocList();
   private _collapsed = false;
   private _items: TocItem[] = [];
   private _activeId: string | null = null;
   private _onItemClick: ItemClickHandler = () => {};
-  private _introHintTimer: number | null = null;
 
-  constructor(options: SidebarOptions) {
+  constructor() {
     this._root = document.createElement('aside');
     this._root.id = 'ctoc-sidebar';
     this._root.className = 'ctoc-sidebar';
@@ -40,13 +33,9 @@ export class Sidebar {
     this._railToggleButton.className = 'ctoc-sidebar__rail-toggle';
     this._railToggleButton.addEventListener('click', () => void this.toggle());
 
-    this._introHint = options.showIntro ? this._createIntroHint() : null;
     this._panel.append(this._list.element);
     this._rail.append(this._railToggleButton);
     this._root.append(this._panel, this._rail);
-    if (this._introHint !== null) {
-      this._root.append(this._introHint);
-    }
   }
 
   get element(): HTMLElement {
@@ -60,11 +49,9 @@ export class Sidebar {
     document.addEventListener('pointerdown', this._handleDocumentPointerDown, true);
     document.addEventListener('keydown', this._handleDocumentKeyDown, true);
     window.requestAnimationFrame(() => this._root.classList.add('ctoc-sidebar--mounted'));
-    this._showIntroHint();
   }
 
   async toggle(): Promise<void> {
-    this._hideIntroHint();
     this._collapsed = !this._collapsed;
     this._syncCollapsedState();
   }
@@ -74,7 +61,6 @@ export class Sidebar {
       return;
     }
 
-    this._hideIntroHint();
     this._collapsed = false;
     this._syncCollapsedState();
   }
@@ -103,7 +89,6 @@ export class Sidebar {
   }
 
   destroy(): void {
-    this._hideIntroHint();
     document.removeEventListener('pointerdown', this._handleDocumentPointerDown, true);
     document.removeEventListener('keydown', this._handleDocumentKeyDown, true);
     this._root.remove();
@@ -135,52 +120,6 @@ export class Sidebar {
 
     svg.append(path);
     return svg;
-  }
-
-  private _createIntroHint(): HTMLElement {
-    const hint = document.createElement('div');
-    hint.className = 'ctoc-sidebar__intro-hint';
-    hint.setAttribute('aria-hidden', 'true');
-
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('viewBox', '0 0 112 96');
-    svg.classList.add('ctoc-sidebar__intro-svg');
-
-    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-    circle.setAttribute('cx', '88');
-    circle.setAttribute('cy', '48');
-    circle.setAttribute('r', '22');
-    circle.classList.add('ctoc-sidebar__intro-circle');
-
-    const arrow = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    arrow.setAttribute('d', 'M14 22 C38 20 50 44 65 47 L74 48');
-    arrow.classList.add('ctoc-sidebar__intro-arrow');
-
-    const arrowHead = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    arrowHead.setAttribute('d', 'M64 38 L76 48 L64 58');
-    arrowHead.classList.add('ctoc-sidebar__intro-arrow');
-
-    svg.append(circle, arrow, arrowHead);
-    hint.append(svg);
-    return hint;
-  }
-
-  private _showIntroHint(): void {
-    if (this._introHint === null) {
-      return;
-    }
-
-    window.requestAnimationFrame(() => this._introHint?.classList.add('ctoc-sidebar__intro-hint--visible'));
-    this._introHintTimer = window.setTimeout(() => this._hideIntroHint(), INTRO_HINT_DURATION_MS);
-  }
-
-  private _hideIntroHint(): void {
-    if (this._introHintTimer !== null) {
-      window.clearTimeout(this._introHintTimer);
-      this._introHintTimer = null;
-    }
-
-    this._introHint?.classList.remove('ctoc-sidebar__intro-hint--visible');
   }
 
   private readonly _handleDocumentPointerDown = (event: PointerEvent): void => {

@@ -1,6 +1,6 @@
 # AI Chat TOC Privacy Policy
 
-Last updated: May 27, 2026
+Last updated: June 9, 2026
 
 AI Chat TOC is a Chrome extension that adds a lightweight table-of-contents sidebar to supported AI chat conversation pages, including Claude and ChatGPT.
 
@@ -18,15 +18,7 @@ This processing happens locally in your browser tab. Conversation content is not
 
 ## Data Stored Locally
 
-AI Chat TOC stores one local boolean flag using `chrome.storage.local`:
-
-```text
-ctoc_intro_hint_seen
-```
-
-This flag only records whether the one-time tab discovery hint has already been shown. It is used to avoid showing the same hint repeatedly.
-
-The extension does not store conversation text, URLs, account information, platform names, conversation IDs, or sidebar collapse state.
+AI Chat TOC does not store conversation text, URLs, account information, platform names, conversation IDs, sidebar collapse state, or user preferences.
 
 ## Data Not Collected
 
@@ -49,9 +41,7 @@ The extension does not call Anthropic, OpenAI, Claude, ChatGPT, or any other AI 
 
 ## Permissions
 
-AI Chat TOC requests the `storage` permission.
-
-This permission is used only to save the local `ctoc_intro_hint_seen` boolean flag described above. It is not used to store conversation content or user preferences.
+AI Chat TOC does not request extension API permissions.
 
 ## Supported Sites
 

@@ -4,7 +4,6 @@ import type { PlatformAdapter } from '../../src/adapters/interface';
 import { ROUTE_RECONCILE_INTERVAL_MS } from '../../src/config/defaults';
 import { TocEngine } from '../../src/core/engine';
 import { ChangeObserver } from '../../src/core/observer';
-import { markIntroHintSeen, shouldShowIntroHint } from '../../src/ui/intro-state';
 import { Sidebar } from '../../src/ui/sidebar';
 import { ThemeManager } from '../../src/ui/theme';
 
@@ -20,7 +19,6 @@ interface AppInstance {
 
 const platform = getPlatformForHost(window.location.host);
 let app: AppInstance | null = null;
-let mountVersion = 0;
 
 export default defineContentScript({
   matches: ['https://claude.ai/*', 'https://chatgpt.com/*', 'https://chat.openai.com/*'],
@@ -33,7 +31,7 @@ export default defineContentScript({
     debugWindow.__ctoc_debug_adapter = platform.adapter;
 
     const reconcile = (): void => {
-      void mountForCurrentRoute(debugWindow);
+      mountForCurrentRoute(debugWindow);
     };
     const routePollId = window.setInterval(reconcile, ROUTE_RECONCILE_INTERVAL_MS);
 
@@ -49,7 +47,7 @@ export default defineContentScript({
   }
 });
 
-async function mountForCurrentRoute(debugWindow: CtocDebugWindow): Promise<void> {
+function mountForCurrentRoute(debugWindow: CtocDebugWindow): void {
   if (platform === null) {
     return;
   }
@@ -57,7 +55,6 @@ async function mountForCurrentRoute(debugWindow: CtocDebugWindow): Promise<void>
   const conversationId = platform.adapter.getConversationId();
 
   if (conversationId === null) {
-    mountVersion += 1;
     app?.destroy();
     app = null;
     return;
@@ -73,22 +70,8 @@ async function mountForCurrentRoute(debugWindow: CtocDebugWindow): Promise<void>
 
   app?.destroy();
   app = null;
-  const currentMountVersion = (mountVersion += 1);
   try {
-    const showIntro = await shouldShowIntroHint();
-    const nextApp = createApp(platform, conversationId, debugWindow, showIntro);
-    if (
-      currentMountVersion !== mountVersion ||
-      platform.adapter.getConversationId() !== conversationId
-    ) {
-      nextApp.destroy();
-      return;
-    }
-
-    app = nextApp;
-    if (showIntro) {
-      void markIntroHintSeen();
-    }
+    app = createApp(platform, conversationId, debugWindow);
   } catch (err) {
     app = null;
     console.debug('[CTOC] mount:', err);
@@ -98,10 +81,9 @@ async function mountForCurrentRoute(debugWindow: CtocDebugWindow): Promise<void>
 function createApp(
   platformEntry: PlatformRegistryEntry,
   conversationId: string,
-  debugWindow: CtocDebugWindow,
-  showIntro: boolean
+  debugWindow: CtocDebugWindow
 ): AppInstance {
-  const sidebar = new Sidebar({ showIntro });
+  const sidebar = new Sidebar();
   const theme = new ThemeManager(platformEntry.id, platformEntry.adapter, sidebar.element);
   const engine = new TocEngine(platformEntry.adapter);
   let activeId: string | null = null;

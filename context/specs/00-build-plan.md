@@ -13,12 +13,12 @@ Claude 对话目录扩展按顺序排列的单元列表。每个单元只产出�
 | 03 | Claude 适配器 | `src/adapters/interface.ts`（TypeScript 接口契约）与 `src/adapters/claude.ts`（按已验证的选择器实现接口）。手动验证：在浏览器控制台执行 `window.__ctoc_debug_adapter.getUserMessages()` 应返回正确元素，`getMessageText` 应返回非空文本。`pnpm compile` 通过。 | 02 |
 | 04 | 引擎 | `src/core/engine.ts`。引擎接入适配器；通过 `update` 事件抛出 items（每项带稳定 ID：消息文本哈希 + 同文本出现序号，以及已缓存标题）。此单元尚无 UI、observer、storage——通过手动调用 scan 并在 console 打印 items 数组验证。 | 03 |
 | 05 | Observer | `src/core/observer.ts`。封装 `MutationObserver` + 定时轮询，共享防抖，只抛出单一 `change` 事件并触发 engine rescan。通过模拟 DOM 变化观察 items 更新验证。 | 04 |
-| 06 | UI 状态策略 | MVP 初始不持久化折叠状态；侧边栏每次页面加载默认折叠成低干扰 tab。后续发布前修复允许 `chrome.storage.local` 仅保存一次性位置提示标记，仍不保存折叠状态或消息内容。 | 05 |
+| 06 | UI 状态策略 | 不持久化折叠状态或任何用户偏好；侧边栏每次页面加载默认折叠成低干扰 tab。入口发现通过商店截图和说明完成，不在运行时显示一次性位置提示。 | 05 |
 | 07 | 侧边栏外壳 + 主题 | `src/ui/sidebar.ts`、`src/ui/theme.ts`、`entrypoints/content/style.css`。空的侧边栏挂载到 claude.ai chat 页面，根据当前主题应用正确的 token 集，能折叠/展开。尚不渲染列表。 | 06 |
 | 08 | 列表渲染 + 点击跳转 | `src/ui/list.ts`。侧边栏显示真实的目录条目。点击任一条目 → 页面滚动到对应消息 → 目标闪烁。完成 MVP 端到端的 happy path 验证。 | 07 |
 | 09 | 活跃条目高亮 | 在侧边栏内接入 `IntersectionObserver`，把当前视口中可见消息对应的条目高亮。在浅色和深色主题下都可见。 | 08 |
 | 10 | SPA 路由处理 | 内容脚本入口处理 URL 变化：在 `https://claude.ai/*` 已注入的内容脚本中，仅当 URL 进入 `/chat/` 时挂载；离开 chat 或切换对话时拆掉旧的引擎/UI，为新对话重建。切换对话时无残留条目。 | 09 |
-| 11 | 抛光打磨 | 空状态/加载态、挂载动画、焦点样式、ARIA 角色、清理 console 报错。`pnpm zip` 产出可上架包。锁定 v0.1.0 MVP。 | 10 |
+| 11 | 抛光打磨 | 空状态/加载态、挂载动画、焦点样式、ARIA 角色、清理 console 报错。`pnpm zip` 产出可上架包。锁定 MVP。 | 10 |
 
 ## MVP 之外（11 完成、用户验证后再考虑）
 
