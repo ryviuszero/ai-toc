@@ -21,7 +21,7 @@ const platform = getPlatformForHost(window.location.host);
 let app: AppInstance | null = null;
 
 export default defineContentScript({
-  matches: ['https://claude.ai/*', 'https://chatgpt.com/*', 'https://chat.openai.com/*'],
+  matches: ['https://claude.ai/*'],
   main(ctx): void {
     if (platform === null) {
       return;

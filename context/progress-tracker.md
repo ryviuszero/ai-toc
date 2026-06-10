@@ -4,14 +4,15 @@
 
 ## 当前阶段
 
-- **P2 — P2-01 ChatGPT 适配完成，等待合并**
+- **Chrome Web Store 发布准备 — v0.1.2 Claude-only**
 
 ## 当前目标
 
-- 在 `feat/p2-01-chatgpt-adapter` 上完成 ChatGPT 适配，同时保持 Claude 行为不回退。
+- 将当前发布候选收窄为 Claude-only，移除 ChatGPT content script matches、adapter 注册、平台 token 和商店发布承诺，降低与 ChatGPT 官方灰度目录/导航能力混淆的风险。
 
 ## 已完成
 
+- **v0.1.2 Claude-only 发布范围调整**：因 ChatGPT 官方正在灰度测试相似目录/页面导航能力，当前发布范围回退为 Claude-only；移除 `chatgpt.com` / `chat.openai.com` content script matches、ChatGPT adapter 注册、ChatGPT token 和发布文案承诺，版本提升到 `0.1.2`，privacy check 改为只允许 `https://claude.ai/*`。
 - **移除 storage 权限与运行时位置提示**：为降低安装权限面和 Chrome Web Store 隐私表单复杂度，移除 `storage` permission、`src/ui/intro-state.ts`、运行时红圈/箭头位置提示及相关 CSS/token；右侧 tab 的位置改由商店截图和说明承担。版本提升到 `0.1.1`，privacy check 改为要求 manifest 无 `permissions` 且源码不得使用 storage API。
 - **公开仓库准备**：新增 `README.md` 和 `LICENSE`，说明功能、隐私、本地开发、发布检查和非官方免责声明；README 将 `context/` 标注为可审计的项目笔记。
 - **代码隐私检查脚本**：新增 `scripts/privacy-check.mjs` 和 `package.json` 脚本 `privacy:check`；检查 manifest 权限/matches、禁止 background/host_permissions、禁止网络 API/analytics/`console.log`/`innerText`，并禁止源码使用 storage API。
@@ -75,12 +76,12 @@
 
 ## 下一步
 
-- 补充 `context/specs/03-privacy-policy.md` 中的 support email 或 issue tracker URL，并选择公开托管位置生成隐私政策 URL；随后准备 `1280x800` 截图和 `440x280` small promo tile。
+- 重新生成 `0.1.2` 发布 zip，并在 Chrome Web Store 上传新包；截图和说明只展示 Claude。
 
 ## 待解决问题
 
 - Codex 本机浏览器自动化仍被沙箱拦截，无法由代理直接复现真实登录态页面；当前浏览器验收依赖用户手工 QA 截图反馈。
-- 深色主题 token 已实现自动探测和平台 token 分派；若发布前需要更高把握，建议在 ChatGPT/Claude 深色主题各做一次人工视觉抽查。
+- 深色主题 token 已实现自动探测和平台 token 分派；发布前建议在 Claude 深色主题做一次人工视觉抽查。
 
 ## 架构决策
 

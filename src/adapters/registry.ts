@@ -1,5 +1,4 @@
 // Stable platform registry for host selection.
-import { chatgptAdapter } from './chatgpt';
 import { claudeAdapter } from './claude';
 import type { PlatformAdapter } from './interface';
 import type { PlatformId } from '../types';
@@ -10,8 +9,7 @@ export interface PlatformRegistryEntry {
 }
 
 const PLATFORM_REGISTRY: readonly PlatformRegistryEntry[] = [
-  { id: 'claude', adapter: claudeAdapter },
-  { id: 'chatgpt', adapter: chatgptAdapter }
+  { id: 'claude', adapter: claudeAdapter }
 ];
 
 export function getPlatformForHost(host: string): PlatformRegistryEntry | null {

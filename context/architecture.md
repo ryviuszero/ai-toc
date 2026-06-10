@@ -27,14 +27,13 @@
 - `src/core/engine.ts` — 平台无关。维护规范的 `items` 数组。持有标题缓存、稳定 ID 生成、变更通知。通过构造函数接收平台适配器；绝不直接 import 适配器。
 - `src/core/observer.ts` — 封装 `MutationObserver` + 定时轮询，共享防抖。只抛出单一的 `change` 事件；不关心变了什么。
 - `src/adapters/interface.ts` — 用 TypeScript `interface` 定义适配器契约。新增适配器时编译期就能提示缺少哪个方法。
-- `src/adapters/registry.ts` — 平台注册表。用稳定 `PlatformId` 按 host 选择 adapter；`PlatformAdapter.name` 只作显示名，不作配置 key。
+- `src/adapters/registry.ts` — 平台注册表。用稳定 `PlatformId` 按 host 选择 adapter；`PlatformAdapter.name` 只作显示名，不作配置 key。当前发布范围只注册 Claude。
 - `src/adapters/claude.ts` — 实现 `PlatformAdapter` 接口。持有所有 Claude 专属 DOM 选择器，持有 Claude 的对话 ID 解析，持有 Claude 的主题探测逻辑。
-- `src/adapters/chatgpt.ts` — 实现 `PlatformAdapter` 接口。持有所有 ChatGPT 专属 DOM 选择器，持有 ChatGPT 的 `/c/<id>` 对话 ID 解析、文本提取、流式信号和主题探测逻辑。
 - `src/ui/sidebar.ts` — 侧边栏外壳：挂载/卸载、折叠/展开、主题应用。不关心消息内容；接收 `items` 并将点击转发给引擎。
 - `src/ui/list.ts` — 渲染目录条目列表。纯渲染：输入 `items`，输出 DOM。
 - `src/ui/theme.ts` — 观察 `<html>` 上标志浅色/深色模式的 class 变化；将对应的 CSS 自定义属性集应用到侧边栏根元素。
 - `src/config/defaults.ts` — 面向用户的默认配置（宽度、位置、防抖等）。入口启动时 import。
-- `src/config/tokens.ts` — 各支持平台的设计 token。映射 `PlatformId → { light: {...}, dark: {...} }` 的 CSS 变量值。
+- `src/config/tokens.ts` — 各支持平台的设计 token。映射 `PlatformId → { light: {...}, dark: {...} }` 的 CSS 变量值。当前只包含 Claude token。
 - `src/types.ts` — 跨模块共享的类型（`TocItem`、`ThemeMode` 等）。
 - `public/icons/` — 静态扩展图标（16、48、128 PNG）。`public/` 下的内容会被 WXT 原样拷贝。
 - `context/` — 六文件上下文系统（本目录）。不打包到发布包里。
@@ -49,19 +48,19 @@
 
 当前 `wxt.config.ts` / content script 必须生成一个最小权限 Manifest V3：
 
-- `matches`: `https://claude.ai/*`、`https://chatgpt.com/*`、`https://chat.openai.com/*`
+- `matches`: `https://claude.ai/*`
 - 不声明 `permissions`
 - 不声明 `host_permissions`
 - 不声明 `background` 或 service worker
 - 图标路径指向 `public/icons/16.png`、`public/icons/48.png`、`public/icons/128.png`
 
-内容脚本会注入支持平台的所有匹配页面，以便覆盖从首页或列表页经 SPA 路由进入对话的路径；但只有 Claude 的 `/chat/<id>` 或 ChatGPT 的 `/c/<id>` 才挂载侧边栏和目录逻辑。非对话页面静默返回，不打印 `[CTOC] loaded`，不挂载 UI。
+内容脚本会注入 Claude 匹配页面，以便覆盖从首页或列表页经 SPA 路由进入对话的路径；但只有 Claude 的 `/chat/<id>` 才挂载侧边栏和目录逻辑。非对话页面静默返回，不打印 `[CTOC] loaded`，不挂载 UI。
 
 Unit 01 使用临时占位 PNG 作为扩展图标；正式图标属于 Unit 11 抛光打磨。后续若要扩大 matches 到其他域名、增加 permissions/host permissions、加入 background，或持久化任何数据，必须先更新本文件和构建计划。
 
 ## 认证与访问模型
 
-扩展本身不做任何认证。它运行在用户已经登录的宿主页面（Claude 或 ChatGPT）的内容脚本上下文中。它不读取 cookie、token，不调用 Anthropic 或 OpenAI 的 API，不向外发送用户的任何数据。
+扩展本身不做任何认证。它运行在用户已经登录的 Claude 页面内容脚本上下文中。它不读取 cookie、token，不调用 Anthropic API，不向外发送用户的任何数据。
 
 ## 适配器接口
 

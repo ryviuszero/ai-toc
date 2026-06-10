@@ -8,7 +8,7 @@
 2. **自动跟随宿主主题**。探测当前平台的浅色/深色模式，应用对应的 token 集；主题切换时重新探测。
 3. **强调克制而非舍弃**。只借用当前宿主的低调 accent 用于"当前活跃条目"的高亮，其余一律保持中性。
 
-下表的 token 值按平台分派。Claude 值来自 P1 浏览器探测和后续视觉回归；ChatGPT 值来自 P2 实现和手工 QA 反馈。后续视觉微调应同步修改 `src/config/tokens.ts` 和本文件。
+下表的 token 值按平台分派。当前发布范围只包含 Claude；Claude 值来自 P1 浏览器探测和后续视觉回归。后续视觉微调应同步修改 `src/config/tokens.ts` 和本文件。
 
 ## Unit 02 探测记录
 
@@ -55,14 +55,6 @@
 | 面板阴影              | `--ctoc-panel-shadow`          | `rgba(0, 0, 0, 0.28)`      |
 
 这些值已经在 Claude P1 探测和后续回归中使用；后续如调整 Claude 视觉，应继续通过浏览器回归确认。
-
-### ChatGPT 浅色
-
-P2 当前值记录在 `src/config/tokens.ts` 的 `PLATFORM_TOKENS.chatgpt.light`。采用 ChatGPT 近似白色 surface、中性正文和绿色 accent；收起态 tab 通过低透明 surface 和 `--ctoc-tab-inset-inline-end` 融入背景，同时保留可发现性。
-
-### ChatGPT 深色
-
-P2 当前值记录在 `src/config/tokens.ts` 的 `PLATFORM_TOKENS.chatgpt.dark`。采用 ChatGPT 近似深灰 surface、中性浅色正文和绿色 accent；深色主题仍建议在发布前做一次人工视觉抽查。
 
 ## 字体
 

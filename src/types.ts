@@ -1,5 +1,5 @@
 // Shared domain types for the TOC extension.
-export type PlatformId = 'claude' | 'chatgpt';
+export type PlatformId = 'claude';
 
 export type ThemeMode = 'light' | 'dark';
 

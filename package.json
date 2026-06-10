@@ -1,8 +1,8 @@
 {
   "name": "claude-toc-extension",
-  "description": "A minimal table-of-contents sidebar for Claude and ChatGPT conversations.",
+  "description": "A minimal table-of-contents sidebar for Claude conversations.",
   "private": true,
-  "version": "0.1.1",
+  "version": "0.1.2",
   "packageManager": "pnpm@11.3.0",
   "type": "module",
   "scripts": {

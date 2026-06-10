@@ -1,15 +1,12 @@
 # AI Chat TOC
 
-AI Chat TOC is a minimal Chrome extension that adds a table-of-contents sidebar to long Claude and ChatGPT conversations.
+AI Chat TOC is a minimal Chrome extension that adds a table-of-contents sidebar to long Claude conversations.
 
 It lists your own messages in order, so you can jump back to earlier questions without manually scrolling through the whole thread. The sidebar stays collapsed by default, follows the host page theme, and only appears on supported conversation pages.
 
 ## Supported Sites
 
 - `https://claude.ai/chat/*`
-- `https://chatgpt.com/c/*`
-- `https://chat.openai.com/c/*`
-
 Non-conversation pages are ignored.
 
 ## Features
@@ -82,7 +79,7 @@ corepack pnpm privacy:check
 corepack pnpm zip
 ```
 
-Then complete manual QA in a real logged-in browser session for both Claude and ChatGPT.
+Then complete manual QA in a real logged-in Claude browser session.
 
 ## Project Notes
 
@@ -90,5 +87,5 @@ The `context/` directory contains product, architecture, UI, workflow, progress,
 
 ## Disclaimer
 
-AI Chat TOC is not affiliated with Anthropic, Claude, OpenAI, or ChatGPT.
+AI Chat TOC is not affiliated with Anthropic or Claude.
 

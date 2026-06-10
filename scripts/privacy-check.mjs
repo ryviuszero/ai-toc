@@ -2,11 +2,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 
 const root = process.cwd();
-const allowedMatches = [
-  'https://chat.openai.com/*',
-  'https://chatgpt.com/*',
-  'https://claude.ai/*'
-].sort();
+const allowedMatches = ['https://claude.ai/*'];
 const allowedPermissions = [];
 
 const failures = [];

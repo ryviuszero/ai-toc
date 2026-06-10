@@ -28,7 +28,7 @@ Claude 对话目录扩展按顺序排列的单元列表。每个单元只产出�
 |---|------|------|
 | 12 | 滚动条 mini-map | 在原生滚动条对应位置叠加小色块，标记每条用户消息位置。无 header 元素新增，无设置项。 |
 | 13 | 键盘快捷键 | `Cmd/Ctrl + ↑/↓` 在用户消息间跳转。无可见 UI。 |
-| P2-01 | ChatGPT 适配 | 详见 `context/specs/01-chatgpt-adapter.md`。上架前可作为第二平台适配计划推进；使用一个实现分支，但必须按该文件的 DOM probe、manifest matches、adapter registry、ChatGPT adapter、theme tokens、E2E 验证等子单元顺序推进并逐项回归验证。 |
+| P2-01 | ChatGPT 适配（暂停） | 详见 `context/specs/01-chatgpt-adapter.md`。由于 ChatGPT 官方正在灰度测试相似目录/页面导航能力，当前 Chrome Web Store 发布范围回退为 Claude-only；如后续恢复 ChatGPT 支持，必须重新评估是否与官方 UI 冲突，并按该文件重新验证 DOM、manifest matches、adapter、theme tokens 和 E2E。 |
 
 **已审议后明确放弃的功能**（不要再提议为 spec）：
 

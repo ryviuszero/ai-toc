@@ -35,7 +35,7 @@
 - 模块级常量：`UPPER_SNAKE_CASE` — `DEFAULT_DEBOUNCE_MS`。
 - 类的私有字段和方法：TypeScript `private` 关键字 + 下划线前缀 — `private _scan()`、`private _titleCache`。
 - 文件名：`kebab-case.ts` — 例如不应叫 `tocEngine.ts`，而是放在 `core/engine.ts`，靠目录命名空间区分。
-- 适配器文件名 = 小写的平台名 — `claude.ts`、`chatgpt.ts`。
+- 适配器文件名 = 小写的平台名 — 例如 `claude.ts`。
 
 ## CSS
 

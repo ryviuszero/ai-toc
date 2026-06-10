@@ -67,10 +67,6 @@
   display: flex;
 }
 
-#ctoc-sidebar[data-ctoc-platform="chatgpt"] .ctoc-sidebar__rail {
-  background: var(--ctoc-bg-tab);
-}
-
 .ctoc-sidebar__rail:hover,
 .ctoc-sidebar__rail:focus-within {
   background: var(--ctoc-bg-hover);
